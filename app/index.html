@@ -276,7 +276,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 var(--mono)}
 "use strict";
 let LANG=(()=>{try{return localStorage.getItem("m4wd-lang")||"en";}catch(e){return "en";}})();
 const L=(it,en)=>LANG==="it"?it:en;
-const APP_VERSION="2.12.0";
+const APP_VERSION="2.13.0";
 const $=s=>document.querySelector(s);
 const DEG=Math.PI/180, KEY="m4wd-planner-v1";
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -304,8 +304,8 @@ const MODELS=[
 
 /* ---------- base data ---------- */
 // Default parts and elements are stored with their Italian name; these tables give the English one.
-const PART_EN={s200:"Straight 200 mm",s215:"Straight 215 mm",s100:"Straight 100 mm",c45:"Curve 45°",jump:"Jump 200 mm",saddle:"Saddle (Track Saddle)",rbRamp:"Rainbow ramp",spiral:"Spiral",m240L:"Modular 240 left",m240R:"Modular 240 right",support:"Raised support"};
-const TYPE_EN={S200:["Straight 200","200"],S215:["Straight 215","215"],S100:["Straight 100","100"],C45:["Curve 45°","45°"],LC:["Lane change (ramps + bridge)","Lane chg"],J200:["Jump 200","Jump"],SAD:["Straight 200 + saddle","Saddle"],HILL:["Ramp/Hill","Hill"],RUP:["Rainbow ramp","Ramp"],SPI:["Spiral 360°","Spiral"],WALL:["Wall","Wall"],M240:["Modular straight 240","240"]};
+const PART_EN={s200:"Straight 200 mm",s215:"Straight 215 mm",s100:"Straight 100 mm",c45:"Curve 45° (v1.0)",c22:"Curve 22.5° (v1.2)",jump:"Jump 200 mm",saddle:"Saddle (Track Saddle)",rbRamp:"Rainbow ramp",spiral:"Spiral",m240L:"Modular 240 left",m240R:"Modular 240 right",support:"Raised support"};
+const TYPE_EN={S200:["Straight 200","200"],S215:["Straight 215","215"],S100:["Straight 100","100"],C45:["Curve 45° (v1.0)","45°"],C22:["Curve 22.5° (v1.2)","22.5°"],LC:["Lane change (ramps + bridge)","Lane chg"],J200:["Jump 200","Jump"],SAD:["Straight 200 + saddle","Saddle"],HILL:["Ramp/Hill","Hill"],RUP:["Rainbow ramp","Ramp"],SPI:["Spiral 360°","Spiral"],WALL:["Wall","Wall"],M240:["Modular straight 240","240"]};
 const pn=p=>LANG==="en"&&p&&!p.custom&&PART_EN[p.id]&&!/^[xg]/.test(p.id)?PART_EN[p.id]:(p?p.name:"");
 const tn=t=>LANG==="en"&&TYPE_EN[t.id]&&!t.custom?TYPE_EN[t.id][0]:t.name;
 const tl=t=>LANG==="en"&&TYPE_EN[t.id]&&!t.custom?TYPE_EN[t.id][1]:t.label;
@@ -315,7 +315,8 @@ function defaultParts(){return [
   {id:"s200",name:"Rettilineo 200 mm",kit:2,h:2.3},
   {id:"s215",name:"Rettilineo 215 mm",kit:2,h:2.45},
   {id:"s100",name:"Rettilineo 100 mm",kit:2,h:1.15},
-  {id:"c45",name:"Curva 45°",kit:8,h:0.44},
+  {id:"c22",name:"Curva 22,5° (v1.2)",kit:0,h:4.2},
+  {id:"c45",name:"Curva 45° (v1.0)",kit:8,h:0.44},
   {id:"rampA",name:"Flyover Ramp A",kit:2,h:4.2,est:true,sup:true},
   {id:"rampB",name:"Flyover Ramp B",kit:2,h:4.2,est:true},
   {id:"lcA",name:"Lane Change A",kit:1,h:4.2,est:true},
@@ -326,6 +327,7 @@ function defaultParts(){return [
   {id:"saddle",name:"Sella (Track Saddle)",kit:0,h:4.6},
   {id:"wave",name:"Onda 240 mm (Officina)",kit:0,h:3,est:true},
   {id:"bank",name:"Curva sopraelevata 90° R480 20° – set di 4 parti (Officina)",kit:0,h:14,est:true},
+  {id:"bank22",name:"Curva sopraelevata 90° R486 20° – set di 4 parti (Officina)",kit:0,h:14,est:true},
   {id:"slope",name:"Salita 225 × 45 mm",kit:0,h:4,est:true},
   {id:"rbRamp",name:"Rampa rainbow",kit:0,h:3,est:true},
   {id:"hill",name:"Ramp/Hill",kit:0,h:6,est:true},
@@ -339,20 +341,26 @@ function defaultTypes(){return [
   {id:"S200",label:"200",name:"Rettilineo 200",kind:"straight",len:200,parts:{s200:1},segs:1,m:"base"},
   {id:"S215",label:"215",name:"Rettilineo 215",kind:"straight",len:215,parts:{s215:1},segs:1,m:"base"},
   {id:"S100",label:"100",name:"Rettilineo 100",kind:"straight",len:100,parts:{s100:1},segs:1,m:"base"},
-  {id:"C45",label:"45°",name:"Curva 45°",kind:"curve",ang:45,r:480,parts:{c45:1},segs:1,est:true,m:"base"},
+  {id:"C22",label:"22,5°",name:"Curva 22,5° (v1.2)",kind:"curve",ang:22.5,r:486,parts:{c22:1},segs:1,m:"base"},
+  {id:"C45",label:"45°",name:"Curva 45° (v1.0)",kind:"curve",ang:45,r:480,parts:{c45:1},segs:1,est:true,m:"base"},
   {id:"LC",label:"Cambio",name:"Cambio corsia (rampe + ponte)",kind:"lane",len:830,parts:{rampA:2,rampB:2,lcA:1,lcB:1,lcTopA:1,lcTopB:1},segs:6,est:true,m:"base"},
   {id:"J200",label:"Salto",name:"Jump 200",kind:"straight",len:200,prof:"jump",parts:{jump:1},segs:1,x:true,m:"jump"},
   {id:"SAD",label:"Sella",name:"Rettilineo 200 + sella",kind:"straight",len:200,prof:"saddle",parts:{s200:1,saddle:1},segs:1,x:true,m:"saddle"},
   {id:"HILL",label:"Dosso",name:"Ramp/Hill",kind:"straight",len:600,prof:"hill",parts:{hill:1},segs:2,est:true,x:true,m:"hill"},
   {id:"RUP",label:"Rampa",name:"Rampa rainbow",kind:"straight",len:250,dz:75,prof:"ramp",parts:{rbRamp:1},segs:1,est:true,x:true,m:"rainbow"},
   {id:"SPI",label:"Spirale",name:"Spirale 360°",kind:"curve",ang:360,r:480,dz:120,parts:{spiral:1},segs:8,est:true,x:true,m:"spiral"},
-  {id:"BANK",label:"Bank",name:"Curva sopraelevata 90° (bank)",kind:"curve",ang:90,r:480,prof:"bank",bk:20,parts:{bank:1},segs:4,est:true,x:true},
+  {id:"BANK",label:"Bank",name:"Curva sopraelevata 90° (bank, curve 45° v1.0)",kind:"curve",ang:90,r:480,prof:"bank",bk:20,parts:{bank:1},segs:4,est:true,x:true},
+  {id:"BANK22",label:"Bank",name:"Curva sopraelevata 90° (bank, curve 22,5° v1.2)",kind:"curve",ang:90,r:486,prof:"bank",bk:20,parts:{bank22:1},segs:4,est:true,x:true},
   {id:"WAVE",label:"Onda",name:"Onda (chicane)",kind:"straight",len:240,prof:"wave",wa:12,wn:1,parts:{wave:1},segs:1,est:true,x:true},
   {id:"SLP",label:"Salita",name:"Salita 225 (rucdoc)",kind:"straight",len:225,dz:45,prof:"ramp",parts:{slope:1},segs:1,est:true,x:true,m:"slope"},
   {id:"WALL",label:"Wall",name:"Wall",kind:"straight",len:400,prof:"wall",parts:{wall:1},segs:2,est:true,x:true,m:"wall"},
   {id:"M240",label:"240",name:"Rettilineo modulare 240",kind:"straight",len:240,parts:{m240L:1,m240R:1},segs:1,x:true,m:"m240"}
 ];}
-const S=t=>({t}), R=n=>Array.from({length:n},()=>({t:"C45",d:"R"}));
+// the curve the planner builds with: Pat's v1.2 22.5° (Tamiya size) or the v1.0 45° (Catalogue setting)
+function CURVE(){const T=typeMap();return T[st.settings.curve]||T.C22||T.C45;}
+// n curves of 45° worth of turning, in the current curve (2 pieces each with the 22.5°)
+function CN(n,d="R"){const c=CURVE(),k=Math.round(45/c.ang);return Array.from({length:n*k},()=>({t:c.id,d}));}
+const S=t=>({t}), R=n=>CN(n,"R");
 const pv=a=>Array.isArray(a)?L(a[0],a[1]):a;
 const PRESETS={
   ovale:{name:["Ovale del kit","Kit oval"],desc:["Il circuito del set: 4 rettilinei, 8 curve, cambio corsia.","The set's track: 4 straights, 8 curves, lane change."],items:()=>[S("S200"),S("S215"),S("S215"),S("S200"),...R(4),S("LC"),...R(4)]},
@@ -362,7 +370,7 @@ const PRESETS={
   rainbow:{name:["Ovale con rainbow","Rainbow oval"],desc:["Una curva a 180° sollevata con le rampe rainbow.","A 180° turn raised with the rainbow ramps."],items:()=>[S("S200"),S("S215"),S("S215"),S("S200"),{t:"RUP",v:1},...R(4),{t:"RUP",v:-1},S("LC"),...R(4)]}
 };
 function defaults(){return{name:L("Ovale del kit","Kit oval"),parts:defaultParts(),types:defaultTypes(),
-  settings:{width:238,lane:59,clips:2,tol:3,roomW:0,roomH:0,startH:0,extras:true,genLC:true,genX:false,rnd:{src:"room",feat:{lc:true,jump:true}},fitLC:true,fitCustom:true,fitScale:1,autoBridge:1,autoClose:1,imgW:0,imgAuto:1,imgLanes:2,ws:{type:"straight",v:{},prm:{},bed:"256x256"}},layout:PRESETS.ovale.items(),owned:{},log:[],colors:defaultColors()};}
+  settings:{width:238,lane:59,clips:2,tol:3,roomW:0,roomH:0,startH:0,extras:true,genLC:true,genX:false,rnd:{src:"room",feat:{lc:true,jump:true}},fitLC:true,fitCustom:true,fitScale:1,autoBridge:1,autoClose:1,imgW:0,imgAuto:1,imgLanes:2,ws:{type:"straight",v:{},prm:{},bed:"256x256"},curve:"C22"},layout:(()=>{const c=()=>Array.from({length:8},()=>({t:"C22",d:"R"}));return[{t:"S200"},{t:"S215"},{t:"S215"},{t:"S200"},...c(),{t:"LC"},...c()];})(),owned:{},log:[],colors:defaultColors()};}
 // filament colours a piece can be printed in (st.colors; a layout item carries the id in .c, null = none)
 function defaultColors(){return[{id:"w",it:"Bianco",en:"White",hex:"#f2f2ee"},{id:"k",it:"Nero",en:"Black",hex:"#2a2b2f"},{id:"g",it:"Grigio",en:"Grey",hex:"#8f98a3"},{id:"r",it:"Rosso",en:"Red",hex:"#d33a32"},{id:"b",it:"Blu",en:"Blue",hex:"#2f6fd6"},{id:"y",it:"Giallo",en:"Yellow",hex:"#f1c40f"},{id:"o",it:"Arancio",en:"Orange",hex:"#f07b1d"},{id:"v",it:"Verde",en:"Green",hex:"#2fa65a"}];}
 function colorOf(id){return id?(st.colors||[]).find(c=>c.id===id)||null:null;}
@@ -386,6 +394,8 @@ function migrate(s){
   {const bp=s.parts.find(x=>x.id==="bank"),dp=d.parts.find(x=>x.id==="bank");if(bp&&dp)bp.name=dp.name;}
   for(const dp of d.parts)if(dp.sup){const x=s.parts.find(q=>q.id===dp.id);if(x)x.sup=true;}
   if(!Array.isArray(s.colors))s.colors=defaultColors();
+  // existing tracks keep the 45° curves they were built with; new ones use Pat's v1.2 22.5° (Tamiya size)
+  if(s.settings&&!("curve" in s.settings))s.settings.curve=((s.layout||[]).some(x=>x.t==="C45")||+((s.owned||{}).c45||0)>0)?"C45":"C22";
   s.settings=Object.assign({},d.settings,s.settings||{});if(s.settings.width===240&&s.settings.lane===60){s.settings.width=238;s.settings.lane=59;}s.owned=s.owned||{};s.log=s.log||[];
   return s;
 }
@@ -601,7 +611,7 @@ function solverCat(forFit){
   const straights=st.types.filter(t=>t.kind==="straight"&&!t.prof&&!t.dz&&(!t.x||ext&&!forFit)&&!(forFit&&t.gen)).map(t=>({id:t.id,len:t.len}));
   const cnt={};for(const it of st.layout){const t=T[it.t];if(t&&t.kind==="curve"&&t.ang<270)cnt[t.id]=(cnt[t.id]||0)+1;}
   let cid=forFit?null:Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
-  const c=T[cid||"C45"]||st.types.find(t=>t.kind==="curve"&&t.ang<270);
+  const c=T[cid||CURVE().id]||st.types.find(t=>t.kind==="curve"&&t.ang<270);
   const ramps=st.types.filter(t=>t.kind==="straight"&&t.dz&&(!t.x||ext)).map(t=>({id:t.id,len:t.len,dz:t.dz}));
   return{straights,curve:c?{id:c.id,ang:c.ang,r:c.r}:null,ramps,lookup:id=>T[id]};
 }
@@ -750,8 +760,10 @@ function curveRun(i){let a=i,b=i;while(a>0&&isCurveIt(st.layout[a-1]))a--;while(
   const pre=st.layout[a-1],post=st.layout[b+1],T=typeMap(),rp=it=>it&&T[it.t]&&T[it.t].dz&&T[it.t].kind==="straight";
   return{a,b,raised:rp(pre)&&rp(post)&&(pre.v||1)>0&&(post.v||1)<0};}
 // two plain 45° R480 curves turning the same way, the selected one included: they can become one banked 90°
-function bankPair(i){const T=typeMap(),ok=k=>{const x=st.layout[k],t=x&&T[x.t];return t&&t.kind==="curve"&&!t.prof&&t.ang===45&&t.r===480&&(x.d||"R")===(st.layout[i].d||"R");};
-  if(!ok(i))return null;if(ok(i+1))return i;if(ok(i-1))return i-1;return null;}
+function bankPair(i){const T=typeMap(),t0=T[st.layout[i]&&st.layout[i].t];if(!t0||t0.kind!=="curve"||t0.prof)return null;
+  const bk=st.types.find(t=>t.prof==="bank"&&t.r===t0.r&&t.ang===90),k=Math.round(90/t0.ang);if(!bk||Math.abs(k*t0.ang-90)>1e-6)return null;
+  const ok=j=>{const x=st.layout[j],t=x&&T[x.t];return t&&t.id===t0.id&&(x.d||"R")===(st.layout[i].d||"R");};
+  for(let a=i-k+1;a<=i;a++){let all=a>=0;for(let j=a;j<a+k&&all;j++)all=ok(j);if(all)return{a,k,bank:bk.id,curve:t0.id};}return null;}
 function swapOptions(i){
   const it=st.layout[i],T=typeMap(),t=it&&T[it.t];if(!t)return[];
   const out=[];
@@ -764,9 +776,10 @@ function swapOptions(i){
     out.push({kind:"gen",spec:{type:"ramp",L:L2,h:t.dz},keepV:true,label:L(`Rampa più dolce: ${L2} mm (${nf(t.dz/L2*100)}%)`,`Gentler ramp: ${L2} mm (${nf(t.dz/L2*100)}%)`)});
     if(t.len>=250){const L3=Math.round(t.len*0.7/10)*10;out.push({kind:"gen",spec:{type:"ramp",L:L3,h:t.dz},keepV:true,label:L(`Rampa più corta: ${L3} mm (${nf(t.dz/L3*100)}%)`,`Shorter ramp: ${L3} mm (${nf(t.dz/L3*100)}%)`)});}
   }else if(t.prof==="bank"){
-    out.push({kind:"unbank",label:L("Curva normale (2 × 45°)","Plain curve (2 × 45°)")});
+    const pc=st.types.find(c=>c.kind==="curve"&&!c.prof&&c.r===t.r&&c.ang<90&&Math.abs(Math.round(90/c.ang)*c.ang-90)<1e-6);
+    if(pc)out.push({kind:"unbank",curve:pc.id,k:Math.round(90/pc.ang),label:L(`Curva normale (${Math.round(90/pc.ang)} × ${nf(pc.ang,1)}°)`,`Plain curve (${Math.round(90/pc.ang)} × ${nf(pc.ang,1)}°)`)});
   }else if(t.kind==="curve"&&t.ang<270){
-    const pair=bankPair(i);if(pair&&T.BANK)out.push({kind:"bank",a:pair,label:L("Curva sopraelevata (bank) al posto di 2 × 45°","Banked curve instead of 2 × 45°")});
+    const pair=bankPair(i);if(pair)out.push({kind:"bank",a:pair.a,k:pair.k,bank:pair.bank,label:L(`Curva sopraelevata (bank) al posto di ${pair.k} × ${nf(T[pair.curve].ang,1)}°`,`Banked curve instead of ${pair.k} × ${nf(T[pair.curve].ang,1)}°`)});
     const r=curveRun(i),ramp=st.types.find(x=>x.kind==="straight"&&x.dz&&x.prof==="ramp"&&!x.gen);
     if(r.raised)out.push({kind:"unraise",label:L("Curva a terra (togli le rampe)","Curve on the ground (remove the ramps)")});
     else if(ramp)out.push({kind:"raise",ramp:ramp.id,label:L(`Curva sopraelevata (${r.b-r.a+1} curve su rampe rainbow)`,`Raised curve (${r.b-r.a+1} curves on rainbow ramps)`)});
@@ -868,8 +881,8 @@ function doSwap(o){
   const lay=st.layout.map(x=>({...x})),locked=new Set();
   if(o.kind==="type"||o.kind==="gen"){const id=o.kind==="gen"?ensureGenType(o.spec):o.id;lay[sel]={t:id,_s:1};if(o.keepV&&st.layout[sel].v)lay[sel].v=st.layout[sel].v;locked.add(sel);}
   else if(o.kind==="raise"){const r=curveRun(sel);lay[sel]._s=1;lay.splice(r.b+1,0,{t:o.ramp,v:-1});lay.splice(r.a,0,{t:o.ramp,v:1});for(let k=r.a;k<=r.b+2;k++)locked.add(k);}
-  else if(o.kind==="bank"){const d=lay[o.a].d;lay.splice(o.a,2,{t:"BANK",d,_s:1});locked.add(o.a);}
-  else if(o.kind==="unbank"){const d=lay[sel].d;lay.splice(sel,1,{t:"C45",d,_s:1},{t:"C45",d});locked.add(sel);locked.add(sel+1);}
+  else if(o.kind==="bank"){const d=lay[o.a].d;lay.splice(o.a,o.k,{t:o.bank,d,_s:1});locked.add(o.a);}
+  else if(o.kind==="unbank"){const d=lay[sel].d;lay.splice(sel,1,...Array.from({length:o.k},(_,j)=>j?{t:o.curve,d}:{t:o.curve,d,_s:1}));for(let j=0;j<o.k;j++)locked.add(sel+j);}
   else if(o.kind==="unraise"){const r=curveRun(sel);lay[sel]._s=1;lay.splice(r.b+1,1);lay.splice(r.a-1,1);for(let k=r.a-1;k<=r.b-1;k++)locked.add(k);}
   let reps=st.layout.length&&AN.exact?repairLayout(lay,locked):[];
   const strip=l=>{let s=null;l.forEach((x,k)=>{if(x._s){s=k;delete x._s;}});return s;};
@@ -1143,7 +1156,7 @@ function pieceButtons(t){
   return `<button class="pb${x}" data-add="${t.id}" title="${esc(tn(t))}">${icon(t)}<b>${esc(tl(t))}</b><small>${t.len} mm</small></button>`;
 }
 function renderTools(){
-  const base=st.types.filter(t=>!t.x&&!t.custom),extra=st.types.filter(t=>t.x&&!t.custom),cust=st.types.filter(t=>t.custom);
+  const used=new Set(st.layout.map(x=>x.t)),cr=CURVE().r,base=st.types.filter(t=>!t.x&&!t.custom),extra=st.types.filter(t=>t.x&&!t.custom&&(t.prof!=="bank"||t.r===cr||used.has(t.id))),cust=st.types.filter(t=>t.custom);
   let h=`<span class="sep">Kit</span>`+base.map(pieceButtons).join("");
   if(st.settings.extras&&extra.length)h+=`<span class="sep">Extra</span>`+extra.map(pieceButtons).join("");
   if(cust.length)h+=`<span class="sep">${L("Miei","Mine")}</span>`+cust.map(pieceButtons).join("");
@@ -1265,6 +1278,7 @@ function paneCat(){
   let h=`<div><h2>${L("Pista","Track")}</h2><div class="form" style="margin-top:8px">
     <label for="s-width">${L("Larghezza pista (mm)","Track width (mm)")}<input type="number" id="s-width" data-set="width" value="${s.width}"></label>
     <label for="s-lane">${L("Asse corsia dal centro (mm)","Lane axis from centre (mm)")}<input type="number" id="s-lane" data-set="lane" value="${s.lane}"></label>
+    <label for="s-curve">${L("Curve da usare","Curves to use")}<select id="s-curve" data-curve>${st.types.filter(t=>t.kind==="curve"&&!t.prof&&!t.custom&&t.ang<90).map(t=>`<option value="${t.id}"${CURVE().id===t.id?" selected":""}>${esc(tn(t))}${t.id==="C22"?L(" – misure Tamiya, consigliata"," – Tamiya size, recommended"):""}</option>`).join("")}</select></label>
     <label for="s-clips">${L("Clip per giunto","Clips per joint")}<input type="number" id="s-clips" data-set="clips" min="0" value="${s.clips}"></label>
     <label for="s-tol">${L("Tolleranza chiusura (mm)","Closing tolerance (mm)")}<input type="number" id="s-tol" data-set="tol" min="0" value="${s.tol}"></label></div></div>`;
   h+=`<div><h2>${L("Elementi","Elements")}</h2><div class="tw"><table><thead><tr><th>${L("Nome","Name")}</th><th class="n">${L("Lungh. / angolo","Length / angle")}</th><th class="n">${L("Raggio","Radius")}</th><th class="n">${L("Dislivello","Rise")}</th><th></th></tr></thead><tbody>`;
@@ -1340,7 +1354,7 @@ let genRes=null;
 function generate(){
   const T=typeMap(),cs=st.settings,RW=(+cs.roomW||0)*10,RH=(+cs.roomH||0)*10;
   if(!RW||!RH)return[];
-  const curve=T.C45,LC=cs.genLC&&T.LC?T.LC:null; if(!curve)return[];
+  const curve=CURVE(),LC=cs.genLC&&T.LC?T.LC:null; if(!curve)return[];
   const straights=st.types.filter(t=>t.kind==="straight"&&!t.prof&&!t.dz&&(!t.x||cs.genX));
   const maxD=Math.max(RW,RH),minD=Math.min(RW,RH),outer=curve.r+cs.width/2;
   // every possible sum of straights
@@ -1356,9 +1370,9 @@ function generate(){
   const side=(len,stock)=>{const opts=combos.get(Math.round(len));if(!opts)return null;let best=null,bc=1e9;
     for(const o of opts){const s2={...stock};let miss=0;for(const id of o)miss+=usePart(s2,id);const c=miss*100+o.length;if(c<bc){bc=c;best=o;}}
     for(const id of best)usePart(stock,id);return best.map(t=>({t}));};
-  const Rn=(n,d="R")=>Array.from({length:n},()=>({t:"C45",d}));
+  const Rn=(n,d="R")=>CN(n,d);
   const withLC=(arr)=>{if(!LC)return arr;const h=Math.ceil(arr.length/2);return[...arr.slice(0,h),{t:"LC"},...arr.slice(h)];};
-  const lcLen=LC?LC.len:0, chic=2*curve.r*Math.sin(curve.ang*DEG);
+  const lcLen=LC?LC.len:0, chic=2*curve.r*Math.sin(45*DEG);
   const aVals=(step,max)=>bucket(lens.map(x=>x+lcLen).filter(a=>a<=max&&combos.has(Math.round(a))),step,max);
   const FAM=[
     {id:"ovale",name:["Ovale","Oval"],curves:8,params:()=>aVals(1,maxD-2*outer).map(a=>[a,0,0]),
@@ -1376,7 +1390,7 @@ function generate(){
     for(const[a,b,d]of F.params()){
       if(LC&&a<lcLen)continue;
       const stock={...Object.fromEntries(Object.entries(st.owned).map(([k,v])=>[k,+v||0]))};
-      usePart(stock,"C45",F.curves);if(LC)usePart(stock,"LC");
+      usePart(stock,curve.id,F.curves*Math.round(45/curve.ang));if(LC)usePart(stock,"LC");
       const layout=F.build(a,b,d,stock);if(!layout)continue;
       const g=geom(layout),an=analyse(g);if(!an.closed)continue;
       const bb=bbox(g);if(!((bb.w<=RW&&bb.h<=RH)||(bb.w<=RH&&bb.h<=RW)))continue;
@@ -1414,7 +1428,7 @@ function randomGen(){
   const useRoom=RS.src!=="stock",stockOnly=RS.src!=="room";
   const RW=(+S.roomW||0)*10,RH=(+S.roomH||0)*10;
   if(useRoom&&(!RW||!RH))return{err:L("Inserisci larghezza e profondità dello spazio.","Enter the width and depth of the space.")};
-  const curve=T.C45;if(!curve)return{err:L("Nel catalogo manca la curva da 45°.","The 45° curve is missing from the catalogue.")};
+  const curve=CURVE();if(!curve)return{err:L("Nel catalogo manca la curva.","The curve is missing from the catalogue.")};
   const owned=Object.fromEntries(Object.entries(st.owned).map(([k,v])=>[k,+v||0]));
   if(stockOnly&&!Object.values(owned).some(v=>v>0))return{err:L("Il magazzino è vuoto: compilalo nella scheda «Magazzino».","The inventory is empty: fill it in the «Inventory» tab.")};
   const maxD=useRoom?Math.max(RW,RH):4500,R2c=2*curve.r;
@@ -1442,7 +1456,7 @@ function randomGen(){
     for(const m of ms.filter(m=>m.pos==="mid"))items.splice(Math.floor(items.length/2),0,strip(m));
     return[...ms.filter(m=>m.pos==="start").map(strip),...items,...ms.filter(m=>m.pos==="end").map(strip)];
   }
-  const Rn=(n,d="R")=>Array.from({length:n},()=>({t:"C45",d}));
+  const Rn=(n,d="R")=>CN(n,d);
   const ok=(...a)=>a.every(x=>x);
   const aLen=(tp,bt,max=span)=>{const mb=mlen(bt),mt=mlen(tp),c=lens.map(r=>r+mb).filter(v=>v>=mt&&v<=max&&combos.has(Math.round(v-mt)));if(!c.length)return null;const lo=c[0],t=lo+Math.random()*(Math.min(max,c[c.length-1])-lo);let best=c[0];for(const v of c)if(Math.abs(v-t)<Math.abs(best-t))best=v;return best;};
   // special pieces spread over the two long sides
@@ -1545,7 +1559,7 @@ function paneGen0(){
   <label class="check" for="g-lc"><input type="checkbox" id="g-lc" data-set="genLC" ${s.genLC?"checked":""}> ${L("Includi il cambio corsia","Include the lane change")}</label>
   <label class="check" for="g-x"><input type="checkbox" id="g-x" data-set="genX" ${s.genX?"checked":""}> ${L("Usa anche i rettilinei extra (modulare 240)","Also use the extra straights (modular 240)")}</label>
   <div class="btns" style="margin-top:8px"><button class="btn" data-act="gen">${L("Genera alternative","Generate alternatives")}</button></div>`;
-  if(genRes&&!genRes.length){const dmin=nf((2*(st.types.find(t=>t.id==="C45").r+s.width/2))/10);h+=`<p class="note">${L(`Nessun tracciato entra in ${s.roomW}×${s.roomH} cm. Serve almeno circa ${dmin} cm di profondità per una curva a 180°.`,`No layout fits in ${s.roomW}×${s.roomH} cm. A 180° turn needs at least about ${dmin} cm of depth.`)}</p>`;}
+  if(genRes&&!genRes.length){const dmin=nf((2*(CURVE().r+s.width/2))/10);h+=`<p class="note">${L(`Nessun tracciato entra in ${s.roomW}×${s.roomH} cm. Serve almeno circa ${dmin} cm di profondità per una curva a 180°.`,`No layout fits in ${s.roomW}×${s.roomH} cm. A 180° turn needs at least about ${dmin} cm of depth.`)}</p>`;}
   if(genRes&&genRes.length)h+=`<div class="cards" style="margin-top:10px">`+genRes.map((c,k)=>cardHTML(c,"g"+k)).join("")+`</div>`;
   if(!Object.values(st.owned).some(v=>+v>0))h+=`<p class="note" style="color:var(--warn)">${L("Il magazzino è vuoto: tutti i pezzi risultano da stampare. Compilalo nella scheda «Magazzino».","The inventory is empty: every piece shows as to print. Fill it in the «Inventory» tab.")}</p>`;
   return h+`</div>`;
@@ -1963,6 +1977,7 @@ pane.addEventListener("change",e=>{
   if(el.dataset.rf){commit(()=>{st.settings.rnd.feat[el.dataset.rf]=el.checked;});}
   else if(el.dataset.rsrc){commit(()=>{st.settings.rnd.src=v;});}
   else if(el.type==="checkbox"&&el.dataset.set){commit(()=>{st.settings[el.dataset.set]=el.checked;genRes=null;});}
+  else if(el.dataset.curve!=null){commit(()=>{st.settings.curve=el.value;genRes=null;});toast(L("Generatori, disegno e immagini useranno queste curve. Il circuito aperto resta com'è.","Generators, drawing and images will use these curves. The open track stays as it is."));}
   else if(el.dataset.set){commit(()=>{st.settings[el.dataset.set]=v===""?0:+v;if(/^room/.test(el.dataset.set))genRes=null;});if(IMG&&((el.dataset.set==="imgW"&&+v>=50)||el.dataset.set==="imgAuto"||el.dataset.set==="imgLanes"))fitImage();}
   else if(el.dataset.own){commit(()=>{setOwned(el.dataset.own,v,"Modifica manuale");});}
   else if(el.dataset.type){const t=st.types.find(x=>x.id===el.dataset.type);if(t&&+v>0)commit(()=>{t[el.dataset.k]=+v;});else render();}

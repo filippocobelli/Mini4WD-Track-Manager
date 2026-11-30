@@ -5,6 +5,15 @@ Versions follow [Semantic Versioning](https://semver.org/): MAJOR.MINOR.PATCH.
 - MINOR: new compatible features (e.g. 1.1.0)
 - MAJOR: changes that break tracks or saved data (e.g. 2.0.0)
 
+## [2.13.0] - 2026-11-30
+
+- **Pat's v1.2 curves**: the 22.5° curve at Tamiya size (centre-line radius 486 mm, 237.5 mm wide, measured from the
+  STL) is now the planner's curve for new tracks: the kit oval has 16 of them. Catalogue → *Curves to use* switches
+  between v1.2 22.5° and v1.0 45°; generators, drawings and images build with the chosen one. Existing tracks made
+  with 45° curves keep them.
+- Banked curve for the v1.2 curves (R486): Swap turns 4 × 22.5° into one banked 90° and back; the bar shows the bank
+  that matches the chosen curves.
+
 ## [2.12.0] - 2026-11-30
 
 Checked against MakerWorld (November 2026).

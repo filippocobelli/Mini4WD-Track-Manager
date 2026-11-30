@@ -215,7 +215,7 @@ Oltre al kit base, il planner conosce questi elementi compatibili con la pista T
 
 | Elemento | Modello | Note |
 |---|---|---|
-| Rettilineo 200 / 215 / 100, curva 45°, cambio corsia | [2 LANE MINI 4WD TRACK](https://makerworld.com/en/models/542904-2-lane-mini-4wd-track) – Pat | kit base; rampa flyover A e parte superiore del cambio corsia con i supporti dello slicer |
+| Rettilineo 200 / 215 / 100, curva 22,5° (v1.2, misure Tamiya, R486) o 45° (v1.0), cambio corsia | [2 LANE MINI 4WD TRACK](https://makerworld.com/en/models/542904-2-lane-mini-4wd-track) – Pat | kit base; rampa flyover A e parte superiore del cambio corsia con i supporti dello slicer |
 | Curva 45° (originale) | [2 lane 45 degree turn](https://makerworld.com/en/models/116865) – rucdoc | la curva da cui deriva quella del kit di Pat |
 | Salto 200 mm | [Jump](https://makerworld.com/en/models/1373681-2-lane-mini-4wd-track-jump) – Jangyy | ~7 h di stampa |
 | Spirale | [Spiral Track element](https://makerworld.com/en/models/1395843-spiral-track-element-for-2-lane-mini-4wd-track) – Jangyy | misure da verificare |

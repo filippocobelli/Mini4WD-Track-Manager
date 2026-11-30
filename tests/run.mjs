@@ -83,6 +83,25 @@ await page.route(/^https?:/, r => r.abort()); // no network: test the offline ve
 await page.goto("file://" + path.join(root, "desktop", "index.html"));
 await page.evaluate(() => localStorage.clear()); await page.reload(); await page.waitForTimeout(300);
 
+// Pat's v1.2 curves (22.5°, Tamiya size) are the default for a new user
+const v12 = await page.evaluate(() => {
+  const g = geom(), a = analyse(g), need = bom(), c = typeMap().C22, bb = bbox(g);
+  // a drawing is built with them, a bank takes 4 of them and gives them back
+  const k = st.layout.findIndex(x => x.t === "C22"); sel = k; tab = "sum"; render(); const o = window._swap.find(o => o.kind === "bank"); doSwap(o);
+  const banked = { exact: AN.exact, n: st.layout.filter(x => x.t === "BANK22").length, c22: st.layout.filter(x => x.t === "C22").length };
+  sel = st.layout.findIndex(x => x.t === "BANK22"); render(); doSwap(window._swap.find(o => o.kind === "unbank")); const back = st.layout.filter(x => x.t === "C22").length;
+  const pts = []; for (let i = 0; i < 160; i++) { const t = i / 160 * 2 * Math.PI; pts.push({ x: Math.cos(t) * 900, y: Math.sin(t) * 450 }); } runFit(pts, "draw", { autoScale: true });
+  const drawn = st.layout.filter(x => typeMap()[x.t].kind === "curve").every(x => x.t === "C22" || typeMap()[x.t].prof || typeMap()[x.t].kind !== "curve");
+  sel = null; tab = "ws"; return { curve: st.settings.curve, n16: need.c22, c45: need.c45 || 0, exact: a.exact, r: c.r, ang: c.ang, w: Math.round(bb.w), h: Math.round(bb.h), banked, back, drawn };
+});
+ok(v12.curve === "C22" && v12.n16 === 16 && v12.c45 === 0 && v12.exact && v12.r === 486 && v12.ang === 22.5, "new user: kit oval with 16 curves of 22.5° (Pat v1.2, centre radius 486 mm measured from the STL), closed", JSON.stringify(v12));
+ok(v12.banked.exact && v12.banked.n === 1 && v12.banked.c22 === 12 && v12.back === 16 && v12.drawn, "v1.2 curves: drawings use them, 4 × 22.5° become one banked 90° and back", JSON.stringify(v12));
+// an existing track made with 45° curves keeps them (and the rest of the suite runs on the v1.0 curves)
+await page.evaluate(() => { const s = { ...JSON.parse(localStorage.getItem(KEY)), layout: PRESETS.ovale.items().map(x => x.t === "C22" ? { ...x, t: "C45" } : x).filter((x, i, a) => x.t !== "C45" || a.slice(0, i).filter(y => y.t === "C45").length < 8 || true), owned: { c45: 8 } }; delete s.settings.curve; s.layout = [{ t: "S200" }, { t: "S215" }, { t: "S215" }, { t: "S200" }, ...Array(4).fill({ t: "C45", d: "R" }), { t: "LC" }, ...Array(4).fill({ t: "C45", d: "R" })]; localStorage.setItem(KEY, JSON.stringify(s)); });
+await page.reload(); await page.waitForTimeout(300);
+const old = await page.evaluate(() => ({ curve: st.settings.curve, c45: st.layout.filter(x => x.t === "C45").length, exact: AN.exact, preset: PRESETS.ovale.items().filter(x => x.t === "C45").length }));
+ok(old.curve === "C45" && old.c45 === 8 && old.exact && old.preset === 8, "existing track with 45° curves keeps them after the update", JSON.stringify(old));
+
 const res = await page.evaluate(() => {
   const out = {};
   for (const [k, p] of Object.entries(PRESETS)) { st.layout = p.items(); const a = analyse(geom()); out["preset " + k] = a.closed && Math.abs(a.lanes.A[0] + a.lanes.A[1] - a.lanes.B[0] - a.lanes.B[1]) < 1; }
