@@ -35,6 +35,8 @@ for (const type of Object.keys(globalThis.M4Engine.TYPES)) {
   ok(r.split === 2 && r.pieces[0].qty === 2, "curve 45° R480 split in 2 for a 256 bed");
   const wv = E.build({ type: "wave", L: 240, A: 12, n: 1 }).pieces[0];
   ok(wv.status === "NoError" && near(wv.size[1], 240, 0.01) && wv.size[0] > 251 && wv.size[0] < 262, "wave 240: the section snakes sideways, ends in line", wv.size.join(" × "));
+  const bkE = E.build({ type: "bank", ang: 90, R: 480, b: 15 });
+  ok(bkE.ok && bkE.split >= 2 && bkE.pieces.every(p => p.status === "NoError" && p.size[2] > 52.5 + 238 * Math.tan(15 * Math.PI / 180) * 0.8), "banked curve 90° 15°: split to fit the bed, outside raised, every part a valid solid", bkE.pieces.map(p => p.size.map(Math.round).join("×")).join(" | "));
   const small = E.build({ type: "straight", L: 200 }, { bedX: 180, bedY: 180 });
   ok(!small.ok, "250 mm wide straight flagged as off a 180×180 bed");
   ok(E.pending() === 0, "WebAssembly memory freed after each piece");
@@ -242,6 +244,37 @@ await page.setInputFiles("#jsonfile", snapFile); await page.waitForTimeout(400);
 const lib2 = await page.evaluate(() => { const ok1 = st.name === "Ovale disegnato" && AN.exact; const del = () => document.querySelector("[data-lib-del]").click(); del(); const armed = libGet().length === 1 && /Elimina\?|Delete\?/.test(document.querySelector("#pane").innerText); del(); return { ok1, armed, left: libGet().length }; });
 ok(lib2.ok1 && lib2.armed && lib2.left === 0, "JSON file opened back into the planner; ✕ asks once more, then deletes", JSON.stringify(lib2));
 await page.evaluate(() => { tab = "ws"; renderPane(); });
+
+// share link, print sheet, colours, previews, banked curve
+const sh = await page.evaluate(async () => {
+  localStorage.removeItem(LIBKEY); document.querySelector("[data-preset]") || (tab = "file", render());
+  tab = "file"; render(); document.querySelector("[data-preset]").click(); st.name = "Mio ovale"; save();
+  const mine = st.layout.map(x => x.t).join();
+  const other = PRESETS.salto ? PRESETS.salto.items() : PRESETS[Object.keys(PRESETS)[3]].items();
+  const keep = st.layout; st.layout = other; st.name = "Condiviso"; const code = await encodeShare(snapshot()); st.layout = keep; st.name = "Mio ovale"; render();
+  location.hash = "#t=" + code; await openSharedFromHash();
+  return { code: code[0], len: code.length, got: st.layout.map(x => x.t).join() === other.map(x => x.t).join(), name: st.name, kept: libGet().some(t => t.layout.map(x => x.t).join() === mine), hash: location.hash };
+});
+ok(sh.code === "z" && sh.got && sh.name === "Condiviso" && sh.kept && sh.hash === "", "share link: the track travels in the address (compressed); opening it keeps the previous track in My tracks", JSON.stringify(sh));
+const pr = await page.evaluate(() => { const h = sheetHTML(), sv = exportSVG(); return { plan: /<svg[^>]*width="100%"/.test(h), grid: /stroke="#ccd"/.test(h), order: /Ordine di montaggio|Building order/.test(h), parts: /Da stampare|To print/.test(h), nums: (h.match(/<circle /g) || []).length, pattern: /url\(#gp\)/.test(sv) || /url\(#gp\)/.test(h), n: st.layout.length }; });
+ok(pr.plan && pr.grid && pr.order && pr.parts && pr.nums === pr.n && !pr.pattern, "print sheet: plan to scale with grid and numbered pieces, building order, parts list", JSON.stringify(pr));
+const co = await page.evaluate(() => {
+  tab = "file"; render(); document.querySelector("[data-preset]").click();
+  tab = "bom"; render(); document.querySelector('[data-col-all="w"]').click();
+  const k = st.layout.findIndex(x => x.t === "C45"); sel = k; tab = "sum"; render();
+  const sc = document.querySelector("#c-scope"); sc.value = "same"; sc.dispatchEvent(new Event("change", { bubbles: true }));
+  document.querySelector('[data-col="r"]').click();
+  const by = bomByColor(), body = document.querySelector('#cv g[data-i] path.body[style*="fill"]');
+  sel = st.layout.findIndex(x => x.t === "S200"); render(); const o = window._swap.find(o => o.id === "J200"); const at = sel; doSwap(o);
+  const kept = st.layout[at].c; tab = "bom"; render(); const table = !!document.querySelector(".bycol");
+  const sn = snapshot(); sel = null;
+  return { red: by.r && by.r.c45, white: !!by.w, body: !!body, kept, table, snapCols: sn.colors.map(c => c.id).sort().join("") };
+});
+ok(co.red >= 2 && co.white && co.body && co.kept === "w" && co.table && co.snapCols === "rw", "colours: whole track, all pieces of a kind, kept on swaps, parts split by colour, saved with the track", JSON.stringify(co));
+const th = await page.evaluate(() => { st.name = "Con anteprima"; libSave(); tab = "file"; render(); const t = libGet().find(x => x.name === "Con anteprima"); const s = document.querySelector("#libsort"); s.value = "len"; s.dispatchEvent(new Event("change", { bubbles: true })); return { thumb: !!(t.thumb && t.thumb.d && t.thumb.len > 1000), svg: document.querySelectorAll("svg.thumb path").length >= 2, sort: LIBSORT }; });
+ok(th.thumb && th.svg && th.sort === "len", "My tracks: preview with length and size, sort by length", JSON.stringify(th));
+const bk = await page.evaluate(() => { tab = "file"; render(); document.querySelector("[data-preset]").click(); const k = st.layout.findIndex(x => x.t === "C45"); sel = k; tab = "sum"; render(); const o = window._swap.find(o => o.kind === "bank"); doSwap(o); const r = { has: !!o, exact: AN.exact, banks: st.layout.filter(x => x.t === "BANK").length, spec: JSON.stringify(specOf(typeMap().BANK)), feat: !!document.querySelector('#cv g[data-i] path.feat') }; sel = st.layout.findIndex(x => x.t === "BANK"); render(); r.back = window._swap.some(o => o.kind === "unbank"); sel = null; tab = "ws"; render(); return r; });
+ok(bk.has && bk.exact && bk.banks === 1 && bk.spec === '{"type":"bank","ang":90,"R":480,"b":15}' && bk.feat && bk.back, "banked curve: two 45° become one banked 90° (still closed), made in the Workshop, can go back", JSON.stringify(bk));
 
 const en = await page.evaluate(() => ({ lang: document.documentElement.lang, tab: document.querySelector('[data-tab="inv"]').textContent }));
 ok(en.lang === "en" && en.tab === "Inventory", "starts in English", JSON.stringify(en));

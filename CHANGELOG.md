@@ -5,6 +5,22 @@ Versions follow [Semantic Versioning](https://semver.org/): MAJOR.MINOR.PATCH.
 - MINOR: new compatible features (e.g. 1.1.0)
 - MAJOR: changes that break tracks or saved data (e.g. 2.0.0)
 
+## [2.11.0] - 2026-11-30
+
+Ideas from the Pimentoso track editor.
+
+- **Share link**: the track (pieces, drawing, made-to-measure pieces, colours) packed in the address, compressed, no
+  server. Opening it loads the track and keeps the one that was open in My tracks.
+- **Print sheet**: A4 page with the plan to scale (50 cm grid, 1 m bar, numbered pieces), status, lap, footprint,
+  supports and bridges, building order, parts list (needed / in stock / to print) and parts by colour. Printed from
+  the app or downloaded as HTML.
+- **Colours**: filament colour per piece (this piece, all the same kind, whole track; add any colour). Shown in plan
+  and 3D, kept when the planner rebuilds pieces, parts list split by colour, saved and shared with the track.
+- **My tracks**: preview, lap length and footprint for each track; sort by date, name, length or pieces.
+- **Banked curve** (Workshop): floor tilting to the outside, 0 at the ends to the chosen angle in the middle, ribs and
+  skirt underneath, split to fit the bed. Swap turns two 45° curves into one banked 90° and back.
+- Fix: *Copy SVG* no longer includes the background grid pattern.
+
 ## [2.10.0] - 2026-11-18
 
 - **My tracks**: 💾 Save in the toolbar (or *Tracks → Save to My tracks*) keeps named tracks in a list, with their

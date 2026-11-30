@@ -121,6 +121,10 @@ Il pulsante **Ho stampato i mancanti** aggiorna il magazzino in un clic.
 Per ogni pezzo ancora da stampare ci sono due pulsanti: **MakerWorld** apre il modello originale, **Genera STL** lo crea
 nell'Officina con le tue misure. **ZIP STL dei mancanti** scarica solo i pezzi che non hai in magazzino.
 
+**Colori**: dai a ogni pezzo il colore del filamento con cui lo stamperai, tutta la pista con un tocco oppure, dal
+riepilogo di un pezzo selezionato, quel pezzo, tutti quelli uguali o tutta la pista (+ aggiunge un colore qualsiasi).
+Pianta e 3D mostrano i colori, e l'elenco *per colore* dice cosa stampare in ciascuno.
+
 ### Magazzino
 
 ![Magazzino e storico](docs/screenshots/it/03-inventory.png)
@@ -186,6 +190,7 @@ Così non sei limitato ai modelli che trovi in rete: lunghezze, angoli, raggi e 
 | **Sella** | rilievo a triangolo dentro ogni corsia |
 | **Washboard** | serie di piccoli dossi |
 | **Onda** | chicane: tutta la sezione serpeggia di lato e finisce in linea (lunghezza, ampiezza, numero di onde) |
+| **Curva sopraelevata** | il fondo si inclina verso l'esterno, 0 alle estremità e fino all'angolo scelto a metà; nervature sotto; divisa per stare sul piatto (anche da Sostituisci: 2 × 45° → una sopraelevata da 90°) |
 | **Supporto rialzo** | appoggio per i tratti sollevati, alto quanto serve |
 
 Il profilo di partenza è misurato sul rettilineo da 200 mm del set (corsie da 115 mm, pareti e pavimento da 2,5 mm,
@@ -236,8 +241,12 @@ dislivello delle rampe, quantità nel kit e ore di stampa per pezzo. Puoi aggiun
 
 ### Circuiti
 
-Circuiti pronti (ovale del kit, ovale lungo, rettangolo, ovale con salto e sella, ovale con rainbow),
-esportazione e importazione in JSON (circuito + magazzino + storico) e copia della pianta in SVG.
+**I miei circuiti** (💾 Salva): i tuoi circuiti con nome e anteprima, lunghezza del giro, ingombro e pezzi, ordinabili
+per data, nome, lunghezza o pezzi. Circuiti pronti (ovale del kit, ovale lungo, rettangolo, ovale con salto e sella,
+ovale con rainbow). **Condividi link**: tutto il circuito viaggia nel link (niente server); chi lo apre trova il
+circuito, e quello che aveva aperto resta nella sua lista. **Foglio di stampa**: una pagina A4 con la pianta in scala
+(griglia 50 cm, barra 1 m, pezzi numerati), l'ordine di montaggio, la lista pezzi e i colori; si stampa o si scarica.
+Inoltre JSON da scaricare/aprire e copia della pianta in SVG.
 
 ### Lingua
 

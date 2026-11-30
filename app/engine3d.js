@@ -41,6 +41,7 @@
     jump: typ("Salto", "Jump", { L: prm(200, 100, 600, "Lunghezza pezzo (mm)", "Piece length (mm)"), jl: prm(90, 30, 400, "Lunghezza rampa (mm)", "Ramp length (mm)"), jh: prm(18, 3, 45, "Altezza salto (mm)", "Jump height (mm)") }),
     saddle: typ("Sella", "Saddle", { L: prm(200, 60, 600, "Lunghezza pezzo (mm)", "Piece length (mm)"), sl: prm(80, 20, 300, "Lunghezza sella (mm)", "Saddle length (mm)"), sh: prm(12, 2, 40, "Altezza sella (mm)", "Saddle height (mm)") }),
     washboard: typ("Washboard", "Washboard", { L: prm(200, 60, 600, "Lunghezza pezzo (mm)", "Piece length (mm)"), n: prm(6, 1, 30, "Numero di dossi", "Number of bumps"), wh: prm(5, 1, 20, "Altezza dossi (mm)", "Bump height (mm)") }),
+    bank: typ("Curva sopraelevata", "Banked curve", { ang: prm(90, 30, 180, "Angolo (°)", "Angle (°)"), R: prm(480, 300, 2000, "Raggio in asse (mm)", "Centre-line radius (mm)"), b: prm(15, 3, 30, "Inclinazione (°)", "Bank (°)") }),
     wave: typ("Onda", "Wave", { L: prm(240, 120, 600, "Lunghezza pezzo (mm)", "Piece length (mm)"), A: prm(12, 3, 40, "Ampiezza (mm)", "Amplitude (mm)"), n: prm(1, 1, 4, "Onde", "Waves") }),
     support: typ("Supporto rialzo", "Raised support", { hs: prm(75, 10, 250, "Altezza sotto il pavimento (mm)", "Height under the floor (mm)"), d: prm(20, 10, 60, "Profondità (mm)", "Depth (mm)") })
   };
@@ -158,6 +159,24 @@
       return m;
     }
 
+    /* Banked curve: the floor tilts up towards the outside (inner edge stays on the table). The tilt grows from 0
+       at the ends (so it joins flat pieces) to b in the middle, over the first and last quarter of the turn. Each
+       printed segment is cut from the same shape (phi0 = where it starts), so segments match at the joints.
+       Underneath: radial ribs every ~6° and an outer skirt, rising to meet the floor (no solid wedge). */
+    function bank(P, a, R, phi0, A, bdeg) {
+      const Wd = width(P), rIn = R - Wd / 2, rOut = rIn + Wd, tb = Math.tan(bdeg * Math.PI / 180);
+      const tilt = phiDeg => { const t = Math.min(1, Math.max(0, (phi0 + phiDeg) / A)), e = Math.min(1, Math.min(t, 1 - t) / 0.25); return tb * e * e * (3 - 2 * e); };
+      const off = (x, y) => Math.max(0, Math.hypot(x, y) - rIn) * tilt(Math.atan2(y, x) * 180 / Math.PI);
+      const lift = m => m.warp(v => { v[2] += off(v[0], v[1]); });
+      const top = m => m.warp(v => { v[2] = v[2] > 0.5 ? Math.max(off(v[0], v[1]), 0.6) : 0; });
+      const circ = Math.max(24, Math.round(Math.max(6, Math.ceil(a / 1.5)) * 360 / a));
+      let m = lift(curve(P, a, R));
+      const under = [top(Manifold.revolve(CrossSection.square([2.4, 1]).translate([rOut - 2.4, 0]), circ, a))];
+      const nr = Math.max(2, Math.round(a / 6));
+      for (let k = 0; k <= nr; k++) { const ph = 1 + (a - 2) * k / nr; under.push(top(Manifold.cube([rOut - rIn - 4, 2.4, 1]).translate([rIn + 2, -1.2, 0]).rotate([0, 0, ph]))); }
+      return m.add(Manifold.union(under));
+    }
+
     /* Bump inside each lane: closed (y, z) profile, extruded over the usable lane width. */
     function laneAddon(P, pts) {
       let area = 0; for (let i = 0; i < pts.length; i++) { const [x1, y1] = pts[i], [x2, y2] = pts[(i + 1) % pts.length]; area += x1 * y2 - x2 * y1; }
@@ -253,6 +272,7 @@
       const pieces = [];
       const make = (n) => {
         if (T === "curve") { const a = g("ang") / n; return [{ m: curve(P, a, g("R")), qty: n, label: `${tr("curva", "curve")} ${fmt(a)}° R${fmt(g("R"))}` }]; }
+        if (T === "bank") { const A = g("ang"), a = A / n, out = []; for (let i = 0; i < n; i++) out.push({ m: bank(P, a, g("R"), i * a, A, g("b")), qty: 1, label: `${tr("curva sopraelevata", "banked curve")} ${fmt(A)}° ${fmt(g("b"))}° ${tr("parte", "part")} ${i + 1}${tr(" di ", " of ")}${n}` }); return out; }
         if (T === "support") return [{ m: support(P, g("hs"), g("d")), qty: 1, label: `${tr("supporto", "support")} h${fmt(g("hs"))}` }];
         const L = g("L");
         if (T === "straight") return [{ m: straight(P, L / n), qty: n, label: `${tr("rettilineo", "straight")} ${fmt(L / n)}mm` }];
@@ -260,7 +280,7 @@
           const h = g("h"), zf = T === "ramp" ? (y => h * smootherstep(y / L)) : (y => h * Math.sin(Math.PI * y / L) ** 2);
           const out = [], seg = L / n;
           const nm = TYPES[T].name.toLowerCase();
-          for (let i = 0; i < n; i++) out.push({ m: straight(P, seg, y => zf(y + i * seg)), qty: 1, label: `${nm} ${fmt(L)}x${fmt(h)} ${tr("parte", "part")} ${i + 1}${tr("di", "of")}${n}` });
+          for (let i = 0; i < n; i++) out.push({ m: straight(P, seg, y => zf(y + i * seg)), qty: 1, label: `${nm} ${fmt(L)}x${fmt(h)} ${tr("parte", "part")} ${i + 1}${tr(" di ", " of ")}${n}` });
           if (n === 1) out[0].label = `${nm} ${fmt(L)}x${fmt(h)}mm`;
           return out;
         }
@@ -276,7 +296,7 @@
         }
         return [{ m: base.add(laneAddon(P, pts)), qty: 1, label: `${TYPES[T].name.toLowerCase()} ${fmt(L)}mm` }];
       };
-      const divisible = ["straight", "curve", "ramp", "hill"].includes(T);
+      const divisible = ["straight", "curve", "ramp", "hill", "bank"].includes(T);
       let n = 1, parts, fits;
       while (true) {
         parts = make(n);

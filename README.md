@@ -124,6 +124,10 @@ The **I printed the missing ones** button updates the inventory in one click.
 For every piece still to print there are two buttons: **MakerWorld** opens the original model, **Make STL** builds it in the
 Workshop with your sizes. **STL ZIP of the missing ones** downloads only the pieces you don't have in stock.
 
+**Colours**: give each piece the filament colour you'll print it in, the whole track with one tap or, from the
+summary of a selected piece, that piece, all the pieces of the same kind or the whole track (+ adds any colour).
+The plan and the 3D view show the colours, and the list *by colour* says what to print in each one.
+
 ### Inventory
 
 ![Inventory and history](docs/screenshots/03-inventory.png)
@@ -189,6 +193,7 @@ So you're not limited to the models you find online: you choose lengths, angles,
 | **Saddle** | triangular bump inside each lane |
 | **Washboard** | a series of small bumps |
 | **Wave** | a chicane: the whole section snakes sideways and ends in line (length, amplitude, number of waves) |
+| **Banked curve** | the floor tilts up towards the outside, 0 at the ends and up to the chosen angle in the middle; ribs underneath; split to fit the bed (also via Swap: 2 × 45° → one banked 90°) |
 | **Raised support** | stand for raised sections, as tall as needed |
 
 The starting profile is measured on the set's 200 mm straight (115 mm lanes, 2.5 mm walls and floor,
@@ -239,8 +244,12 @@ quantity in the kit and print hours per piece. You can add **custom pieces**
 
 ### Tracks
 
-Ready-made tracks (kit oval, long oval, rectangle, oval with jump and saddle, rainbow oval),
-JSON export and import (track + inventory + history) and copying the plan as SVG.
+**My tracks** (💾 Save): your named tracks with a preview, lap length, size and pieces, sortable by date, name,
+length or pieces. Ready-made tracks (kit oval, long oval, rectangle, oval with jump and saddle, rainbow oval).
+**Share link**: the whole track travels in the link (nothing stored on a server); whoever opens it gets the track,
+and the one they had open is kept in their list. **Print sheet**: one A4 page with the plan to scale (50 cm grid,
+1 m bar, numbered pieces), the building order, the parts list and the colours; printed directly or downloaded.
+Also JSON download/open and copying the plan as SVG.
 
 ### On a phone
 
