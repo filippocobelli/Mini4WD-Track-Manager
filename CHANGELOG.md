@@ -5,6 +5,17 @@ Versions follow [Semantic Versioning](https://semver.org/): MAJOR.MINOR.PATCH.
 - MINOR: new compatible features (e.g. 1.1.0)
 - MAJOR: changes that break tracks or saved data (e.g. 2.0.0)
 
+## [2.12.0] - 2026-11-30
+
+Checked against MakerWorld (November 2026).
+
+- Models: added rucdoc's original *2 lane 45 degree turn* (compatible), sako83's *20º bank approach* (a brake-tuning
+  jig: shown as a reference, it doesn't attach to the track) and Agreed's *Modular and Expandable Track* (a system of
+  its own, no stated compatibility with the kit: reference only). Models that don't attach are marked as such.
+- Base kit: notes Pat's v1.2 update (22.5° curves at Tamiya size, 16 per oval) and that flyover ramp A and the lane
+  change top are printed with slicer supports; the parts list and the print sheet flag those parts.
+- Banked curve: 20° by default (the Tamiya Japan Cup bank), outer edge up to about 87 mm.
+
 ## [2.11.1] - 2026-11-30
 
 - Banked curve: the 3D view now shows the floor tilted towards the outside (it looked flat) and the outer skirt.

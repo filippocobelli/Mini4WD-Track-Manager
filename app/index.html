@@ -276,7 +276,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 var(--mono)}
 "use strict";
 let LANG=(()=>{try{return localStorage.getItem("m4wd-lang")||"en";}catch(e){return "en";}})();
 const L=(it,en)=>LANG==="it"?it:en;
-const APP_VERSION="2.11.1";
+const APP_VERSION="2.12.0";
 const $=s=>document.querySelector(s);
 const DEG=Math.PI/180, KEY="m4wd-planner-v1";
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -286,7 +286,7 @@ const MWS=q=>"https://makerworld.com/en/search/models?keyword="+encodeURICompone
 
 /* ---------- related MakerWorld models ---------- */
 const MODELS=[
-  {id:"base",name:"2 LANE MINI 4WD TRACK",by:"Pat",url:MW+"542904-2-lane-mini-4wd-track",what:["Il kit base: rettilinei 200/215/100, 8 curve da 45°, cambio corsia con rampe flyover.","The base kit: 200/215/100 straights, eight 45° curves, lane change with flyover ramps."],types:["S200","S215","S100","C45","LC"],known:true},
+  {id:"base",name:"2 LANE MINI 4WD TRACK",by:"Pat",url:MW+"542904-2-lane-mini-4wd-track",what:["Il kit base: rettilinei 200/215/100, curve da 45° (v1.0) o da 22,5° alle misure Tamiya (v1.2, novembre 2026, 16 per un ovale), cambio corsia con rampe flyover. Rampa flyover A e parte superiore del cambio corsia vanno stampate con i supporti dello slicer.","The base kit: 200/215/100 straights, 45° curves (v1.0) or 22.5° curves at Tamiya size (v1.2, November 2026, 16 for an oval), lane change with flyover ramps. Flyover ramp A and the lane change top must be printed with slicer supports."],types:["S200","S215","S100","C45","LC"],known:true},
   {id:"jump",name:"2 LANE MINI 4WD TRACK Jump",by:"Jangyy",url:MW+"1373681-2-lane-mini-4wd-track-jump",what:["Rettilineo da 200 mm con trampolino. Circa 7 h di stampa.","200 mm straight with a kicker ramp. About 7 h of printing."],types:["J200"],known:true},
   {id:"spiral",name:"Spiral Track element for 2 LANE MINI 4WD TRACK",by:"Jangyy",url:MW+"1395843-spiral-track-element-for-2-lane-mini-4wd-track",what:["Spirale che sale di livello girando su se stessa.","Spiral that climbs to a higher level by turning on itself."],types:["SPI"]},
   {id:"wall",name:"Wall Track element for 2 LANE MINI 4WD TRACK",by:"Jangyy",url:MW+"1418601-wall-track-element-for-2-lane-mini-4wd-track",what:["Tratto con parete alta.","Section with a high wall."],types:["WALL"]},
@@ -294,6 +294,9 @@ const MODELS=[
   {id:"rainbow",name:"Tamiya rainbow track 2 lane (no change lane)",by:"Sunza83",url:MW+"1336265-tamiya-rainbow-track-2-lane-no-change-lane",what:["2 rampe e supporti per sollevare una curva a 180° (rainbow) usando le curve normali.","2 ramps and supports to raise a 180° turn (rainbow) using the normal curves."],types:["RUP"]},
   {id:"saddle",name:"Mini 4WD Track Saddle",by:"user_2201040605",url:MW+"734281-mini-4wd-track-saddle",what:["Sella da appoggiare nel rettilineo: l'auto ci salta sopra. 4,6 h di stampa.","Saddle placed in a straight: the car jumps over it. 4.6 h of printing."],types:["SAD"],known:true},
   {id:"slope",name:"2 lane Ramp 225 mm",by:"rucdoc",url:MW+"110185",what:["Salita a 2 corsie lunga 225 mm che alza la pista di 45 mm, compatibile con la 2 corsie Tamiya; sta su un piatto 256×256.","2-lane ramp 225 mm long raising the track by 45 mm, compatible with the Tamiya 2-lane track; fits a 256×256 bed."],types:["SLP"]},
+  {id:"c45rd",name:"2 lane 45 degree turn",by:"rucdoc",url:MW+"116865",what:["La curva da 45° originale da cui deriva quella del kit: segue le misure Tamiya, si aggancia alla 2 corsie ufficiale e sta su un piatto 256×256.","The original 45° curve the kit's one comes from: Tamiya track specs, attaches to the official 2-lane track, fits a 256×256 bed."],types:["C45"]},
+  {id:"bank20",name:"Tamiya Mini4wd 20º bank approach (Japan Cup)",by:"sako83",url:MW+"2987021-tamiya-mini4wd-20o-bank-approach-japan-cup",what:["Copia in scala dell'approccio alla curva sopraelevata da 20° della Japan Cup (3 corsie), con 50 mm di rettilineo. È una dima per regolare i freni: non ha pareti e non si aggancia alla pista. Da qui l'inclinazione di 20° della nostra curva sopraelevata.","Scale copy of the Japan Cup 20° bank approach (3 lanes) with 50 mm of straight. It's a jig for tuning brakes: no walls, it doesn't attach to the track. Our banked curve takes its 20° from here."],types:[],nocompat:true},
+  {id:"agreed",name:"Mini 4WD Modular and Expandable Track",by:"Agreed",url:MW+"3304297-mini-4wd-modular-and-expandable-track",what:["Pista a moduli di corsia singola, espandibile a 3–4 corsie, con incroci e cambio corsia più basso (50 mm). È un sistema a sé: il designer non dichiara compatibilità con il kit di Pat né con la 2 corsie Tamiya, quindi i suoi pezzi non si mescolano a quelli del planner.","Track made of single-lane modules, expandable to 3–4 lanes, with crossings and a lower lane change (50 mm). It's a system of its own: the designer doesn't state compatibility with Pat's kit or the Tamiya 2-lane track, so its pieces don't mix with the planner's."],types:[],nocompat:true},
   {id:"m240",name:"Modular Mini4wd 240mm track set 1",by:"rucdoc",url:MW+"248350-modular-mini4wd-240mm-track-set-1",what:["Rettilinei da 240 mm a moduli (corsia sinistra + destra), compatibili con la 2 corsie Tamiya. Utile se la stampante è piccola.","Modular 240 mm straights (left + right lane), compatible with the Tamiya 2-lane track. Handy for small printers."],types:["M240"],known:true},
   {id:"dualramp",name:"Dual Lane Mini4wd modular Ramp set",by:"rucdoc",url:MWS("Dual Lane Mini4wd modular Ramp set"),what:["Rampe modulari a 2 corsie per sopraelevate lunghe. Usa l'elemento «Rampa» con la quota corretta.","Modular 2-lane ramps for long raised sections. Use the «Ramp» element with the right height."],types:[]},
   {id:"curves",name:"Mini4wd Single Lane Curve track pack",by:"rucdoc",url:MW+"1132759-mini4wd-single-lane-curve-track-pack",what:["Curve a 1 corsia di vari raggi e angoli. Aggiungile da «Catalogo» come pezzo personalizzato.","1-lane curves in several radii and angles. Add them from «Catalogue» as a custom piece."],types:[]}
@@ -313,16 +316,16 @@ function defaultParts(){return [
   {id:"s215",name:"Rettilineo 215 mm",kit:2,h:2.45},
   {id:"s100",name:"Rettilineo 100 mm",kit:2,h:1.15},
   {id:"c45",name:"Curva 45°",kit:8,h:0.44},
-  {id:"rampA",name:"Flyover Ramp A",kit:2,h:4.2,est:true},
+  {id:"rampA",name:"Flyover Ramp A",kit:2,h:4.2,est:true,sup:true},
   {id:"rampB",name:"Flyover Ramp B",kit:2,h:4.2,est:true},
   {id:"lcA",name:"Lane Change A",kit:1,h:4.2,est:true},
   {id:"lcB",name:"Lane Change B",kit:1,h:4.2,est:true},
-  {id:"lcTopA",name:"Lane Change Top A",kit:1,h:4.2,est:true},
-  {id:"lcTopB",name:"Lane Change Top B",kit:1,h:4.2,est:true},
+  {id:"lcTopA",name:"Lane Change Top A",kit:1,h:4.2,est:true,sup:true},
+  {id:"lcTopB",name:"Lane Change Top B",kit:1,h:4.2,est:true,sup:true},
   {id:"jump",name:"Jump 200 mm",kit:0,h:7},
   {id:"saddle",name:"Sella (Track Saddle)",kit:0,h:4.6},
   {id:"wave",name:"Onda 240 mm (Officina)",kit:0,h:3,est:true},
-  {id:"bank",name:"Curva sopraelevata 90° R480 15° – set di 4 parti (Officina)",kit:0,h:14,est:true},
+  {id:"bank",name:"Curva sopraelevata 90° R480 20° – set di 4 parti (Officina)",kit:0,h:14,est:true},
   {id:"slope",name:"Salita 225 × 45 mm",kit:0,h:4,est:true},
   {id:"rbRamp",name:"Rampa rainbow",kit:0,h:3,est:true},
   {id:"hill",name:"Ramp/Hill",kit:0,h:6,est:true},
@@ -343,7 +346,7 @@ function defaultTypes(){return [
   {id:"HILL",label:"Dosso",name:"Ramp/Hill",kind:"straight",len:600,prof:"hill",parts:{hill:1},segs:2,est:true,x:true,m:"hill"},
   {id:"RUP",label:"Rampa",name:"Rampa rainbow",kind:"straight",len:250,dz:75,prof:"ramp",parts:{rbRamp:1},segs:1,est:true,x:true,m:"rainbow"},
   {id:"SPI",label:"Spirale",name:"Spirale 360°",kind:"curve",ang:360,r:480,dz:120,parts:{spiral:1},segs:8,est:true,x:true,m:"spiral"},
-  {id:"BANK",label:"Bank",name:"Curva sopraelevata 90° (bank)",kind:"curve",ang:90,r:480,prof:"bank",bk:15,parts:{bank:1},segs:4,est:true,x:true},
+  {id:"BANK",label:"Bank",name:"Curva sopraelevata 90° (bank)",kind:"curve",ang:90,r:480,prof:"bank",bk:20,parts:{bank:1},segs:4,est:true,x:true},
   {id:"WAVE",label:"Onda",name:"Onda (chicane)",kind:"straight",len:240,prof:"wave",wa:12,wn:1,parts:{wave:1},segs:1,est:true,x:true},
   {id:"SLP",label:"Salita",name:"Salita 225 (rucdoc)",kind:"straight",len:225,dz:45,prof:"ramp",parts:{slope:1},segs:1,est:true,x:true,m:"slope"},
   {id:"WALL",label:"Wall",name:"Wall",kind:"straight",len:400,prof:"wall",parts:{wall:1},segs:2,est:true,x:true,m:"wall"},
@@ -379,8 +382,9 @@ function carryColors(g){
 function migrate(s){
   const d=defaults();
   for(const p of d.parts)if(!s.parts.find(x=>x.id===p.id))s.parts.push(p);
-  for(const t of d.types){const e=s.types.find(x=>x.id===t.id);if(!e)s.types.push(t);else{e.m=t.m;if(t.x)e.x=true;if(t.prof==="bank")e.segs=t.segs;}}
+  for(const t of d.types){const e=s.types.find(x=>x.id===t.id);if(!e)s.types.push(t);else{e.m=t.m;if(t.x)e.x=true;if(t.prof==="bank"){e.segs=t.segs;e.bk=t.bk;}}}
   {const bp=s.parts.find(x=>x.id==="bank"),dp=d.parts.find(x=>x.id==="bank");if(bp&&dp)bp.name=dp.name;}
+  for(const dp of d.parts)if(dp.sup){const x=s.parts.find(q=>q.id===dp.id);if(x)x.sup=true;}
   if(!Array.isArray(s.colors))s.colors=defaultColors();
   s.settings=Object.assign({},d.settings,s.settings||{});if(s.settings.width===240&&s.settings.lane===60){s.settings.width=238;s.settings.lane=59;}s.owned=s.owned||{};s.log=s.log||[];
   return s;
@@ -903,7 +907,7 @@ function paneSwap(){
   if(!t)return h;
   h+=`<div class="status"><div><b>${L(`Pezzo ${sel+1}: ${tn(t)}`,`Piece ${sel+1}: ${tn(t)}`)}</b><p>${opts.length?L("Sostituiscilo con:","Swap it for:"):L("Per questo pezzo non ci sono sostituzioni.","There are no swaps for this piece.")}</p>`;
   if(opts.length)h+=`<div class="sugg">${opts.map((o,k)=>`<button data-swap="${k}">${esc(o.label)}</button>`).join("")}</div><p class="note" style="margin-top:6px">${L("Se cambia la lunghezza, il planner richiude la pista spostando i rettilinei; il pezzo che hai scelto non viene toccato.","If the length changes, the planner closes the track again by moving straights; the piece you picked is not touched.")}</p>`;
-  if(t.prof==="bank"){const ns=t.segs||1,rise=Math.round(st.settings.width*Math.tan((t.bk||15)*DEG));h+=`<p class="note" style="margin-top:8px">${L(`Si stampa in ${ns} parti da ${nf(t.ang/ns,1)}° (Officina → «Curva sopraelevata»), unite con le clip come una curva normale. Il bordo interno resta a terra, l'esterno sale fino a ${rise} mm a metà curva; sotto ha nervature, niente supporti da aggiungere.`,`Printed in ${ns} parts of ${nf(t.ang/ns,1)}° (Workshop → «Banked curve»), joined with clips like a plain curve. The inner edge stays on the table, the outer one rises up to ${rise} mm mid-curve; ribs underneath, no supports to add.`)}</p>`;}
+  if(t.prof==="bank"){const ns=t.segs||1,rise=Math.round(st.settings.width*Math.tan((t.bk||20)*DEG));h+=`<p class="note" style="margin-top:8px">${L(`Si stampa in ${ns} parti da ${nf(t.ang/ns,1)}° (Officina → «Curva sopraelevata»), unite con le clip come una curva normale. Il bordo interno resta a terra, l'esterno sale fino a ${rise} mm a metà curva; sotto ha nervature, niente supporti da aggiungere.`,`Printed in ${ns} parts of ${nf(t.ang/ns,1)}° (Workshop → «Banked curve»), joined with clips like a plain curve. The inner edge stays on the table, the outer one rises up to ${rise} mm mid-curve; ribs underneath, no supports to add.`)}</p>`;}
   h+=`<p style="margin-top:10px"><b>${L("Colore filamento","Filament colour")}</b> <select id="c-scope" aria-label="${L("A quali pezzi","Which pieces")}" data-keep="${COLSCOPE}"><option value="one">${L("solo questo pezzo","this piece only")}</option><option value="same">${L(`tutti i «${tl(t)}»`,`all «${tl(t)}»`)}</option><option value="all">${L("tutta la pista","the whole track")}</option></select></p>${swatches("data-col",it.c)}`;
   return h+`</div></div>`;
 }
@@ -1070,7 +1074,7 @@ function build3D(refit){
           if(q<0){const b=u<.3?smooth(u/.3):u>.7?smooth((1-u)/.3):1;z+=80*b;}
         }
         let sk=0;
-        if(e.t.prof==="bank"){const sg=e.s>0?-1:1,hwT=st.settings.width/2,d=hwT+sg*o,tb=Math.tan((e.t.bk||15)*DEG)*bankRamp(u);z+=Math.max(0,d)*tb;sk=sg*tb;}
+        if(e.t.prof==="bank"){const sg=e.s>0?-1:1,hwT=st.settings.width/2,d=hwT+sg*o,tb=Math.tan((e.t.bk||20)*DEG)*bankRamp(u);z+=Math.max(0,d)*tb;sk=sg*tb;}
         const p=pointAt(e,u,o);pts.push({x:p.x,y:p.y,z,k:sk});
       }
       const car1=(q<0)!==e.flip;
@@ -1082,7 +1086,7 @@ function build3D(refit){
         buf.feat.push(...P(A.x,A.y,za),...P(B.x,B.y,zb),...P(C.x,C.y,zb),...P(A.x,A.y,za),...P(C.x,C.y,zb),...P(D.x,D.y,za));}
     }
     if(e.t.prof==="bank"){ // outside skirt from the table up to the raised edge (the printed piece has ribs and a skirt there)
-      const sg=e.s>0?-1:1,hwT=st.settings.width/2,tb=Math.tan((e.t.bk||15)*DEG);let prev=null;
+      const sg=e.s>0?-1:1,hwT=st.settings.width/2,tb=Math.tan((e.t.bk||20)*DEG);let prev=null;
       for(let k=0;k<=n;k++){const u=k/n,q=pointAt(e,u,sg*(hwT-2)),zt=zAt(e,u)+2*hwT*tb*bankRamp(u)-4,cur={x:q.x,y:q.y,z:zt};
         if(prev&&(prev.z>0.5||cur.z>0.5)){const zb=zAt(e,u);W.push(...P(prev.x,prev.y,zb),...P(cur.x,cur.y,zb),...P(cur.x,cur.y,cur.z),...P(prev.x,prev.y,zb),...P(cur.x,cur.y,cur.z),...P(prev.x,prev.y,prev.z));}prev=cur;}
     }
@@ -1231,7 +1235,7 @@ function paneBom0(){
     const n=need[p.id]||0,o=+(st.owned[p.id]||0),todo=Math.max(0,n-o),extra=p.kit?Math.max(0,n-p.kit):0;
     if(p.id==="support"||(!n&&!o))continue;
     tn+=n;tp+=todo;th+=todo*p.h;
-    rows+=`<tr><td>${esc(pn(p))}${p.est?`<span class="chip" title="${L("Ore di stampa stimate","Estimated print hours")}">${L("stima","est.")}</span>`:""}${extra?`<br><small style="color:var(--muted)">${extra} ${L("oltre il kit base","beyond the base kit")}</small>`:""}${todo?partActs(p.id):""}</td><td class="n">${n}</td>
+    rows+=`<tr><td>${esc(pn(p))}${p.est?`<span class="chip" title="${L("Ore di stampa stimate","Estimated print hours")}">${L("stima","est.")}</span>`:""}${p.sup?`<span class="chip" title="${L("Il designer indica di stampare con i supporti dello slicer","The designer says to print with slicer supports")}">${L("con supporti","supports")}</span>`:""}${extra?`<br><small style="color:var(--muted)">${extra} ${L("oltre il kit base","beyond the base kit")}</small>`:""}${todo?partActs(p.id):""}</td><td class="n">${n}</td>
       <td class="n"><input type="number" min="0" id="own-${p.id}" aria-label="${L("Già stampati","Already printed")} ${esc(pn(p))}" data-own="${p.id}" value="${o}"></td><td class="n"><b>${todo}</b></td><td class="n">${nf(todo*p.h,1)}</td></tr>`;
   }
   const sp=st.parts.find(p=>p.id==="support");
@@ -1247,12 +1251,12 @@ function paneBom0(){
 }
 function paneMod(){
   const need=bom(),T=typeMap();
-  let h=`<p class="note">${L("Modelli compatibili con la pista a 2 corsie Tamiya. Gli elementi segnati «nel catalogo» si aggiungono dalla barra pezzi (gruppo Extra).","Models compatible with the Tamiya 2-lane track. Items marked «in catalogue» can be added from the piece bar (Extra group).")}</p>
+  let h=`<p class="note">${L("Modelli per la pista a 2 corsie Tamiya, con autore e link. Gli elementi segnati «nel catalogo» si aggiungono dalla barra pezzi (gruppo Extra); quelli segnati «non si aggancia al kit» sono riferimenti utili ma non si collegano ai pezzi del planner.","Models for the Tamiya 2-lane track, with author and link. Items marked «in catalogue» can be added from the piece bar (Extra group); those marked «doesn't attach to the kit» are useful references but don't connect to the planner's pieces.")}</p>
   <label class="check" for="s-extras"><input type="checkbox" id="s-extras" data-set="extras" ${st.settings.extras?"checked":""}> ${L("Mostra gli elementi extra nella barra","Show the extra items in the bar")}</label><div class="models">`;
   for(const m of MODELS){
     const used=m.types.some(id=>T[id]&&Object.keys(T[id].parts).some(p=>need[p]));
     h+=`<div class="model"><div><b>${esc(m.name)}</b><br><small>${L("di","by")} ${esc(m.by)}</small></div><a class="btn" href="${esc(m.url)}" target="_blank" rel="noopener">${L("Apri","Open")} ↗</a>
-      <p>${esc(pv(m.what))} ${m.types.length?`<span class="chip ok">${L("nel catalogo","in catalogue")}</span>`:`<span class="chip">${L("solo link","link only")}</span>`}${m.types.length&&!m.known?`<span class="chip">${L("misure da verificare","sizes to check")}</span>`:""}${used?`<span class="chip ok">${L("usato nel circuito","used in the track")}</span>`:""}</p></div>`;
+      <p>${esc(pv(m.what))} ${m.nocompat?`<span class="chip warn">${L("non si aggancia al kit","doesn't attach to the kit")}</span>`:m.types.length?`<span class="chip ok">${L("nel catalogo","in catalogue")}</span>`:`<span class="chip">${L("solo link","link only")}</span>`}${m.types.length&&!m.known?`<span class="chip">${L("misure da verificare","sizes to check")}</span>`:""}${used?`<span class="chip ok">${L("usato nel circuito","used in the track")}</span>`:""}</p></div>`;
   }
   return h+`</div><p class="note">${L("Dove MakerWorld non indica le misure (spirale, wall, dosso, rampa rainbow) ho messo valori indicativi: correggili in «Catalogo» dopo aver aperto il modello.","Where MakerWorld gives no sizes (spiral, wall, hill, rainbow ramp) the values are approximate: fix them in «Catalogue» after opening the model.")}</p>`;
 }
@@ -1667,7 +1671,7 @@ async function download(name,bytes,mime){
   catch(e){toast(L("Il download non è consentito qui: usa l'app desktop o la versione web.","Downloads aren't allowed here: use the desktop app or the web version."));}
 }
 function specOf(t){
-  if(t.prof==="bank")return{type:"bank",ang:t.ang,R:t.r,b:t.bk||15};
+  if(t.prof==="bank")return{type:"bank",ang:t.ang,R:t.r,b:t.bk||20};
   if(t.gen)return t.gen.spec;
   if(t.kind==="lane"||t.prof==="wall"||(t.kind==="curve"&&t.ang>=270))return null;
   if(t.kind==="curve")return{type:"curve",ang:t.ang,R:t.r};
@@ -2048,7 +2052,7 @@ function sheetHTML(){
   // building order, consecutive equal pieces grouped
   const seq=[];g.els.forEach((e,i)=>{const lb=pieceLabel(e).replace(/<[^>]+>/g,""),last=seq[seq.length-1];if(last&&last.lb===lb)last.b=i+1;else seq.push({a:i+1,b:i+1,lb});});
   const order=seq.map(r=>`<span><b>${r.a===r.b?r.a:r.a+"–"+r.b}</b> ${esc(r.lb)}${r.b>r.a?` ×${r.b-r.a+1}`:""}</span>`).join(" ");
-  let rows="";for(const p of st.parts){const n=need[p.id]||0;if(!n||p.id==="support")continue;const o=+(st.owned[p.id]||0);rows+=`<tr><td>${esc(pn(p))}</td><td>${n}</td><td>${o}</td><td><b>${Math.max(0,n-o)}</b></td></tr>`;}
+  let rows="";for(const p of st.parts){const n=need[p.id]||0;if(!n||p.id==="support")continue;const o=+(st.owned[p.id]||0);rows+=`<tr><td>${esc(pn(p))}${p.sup?L(" · con supporti"," · with supports"):""}</td><td>${n}</td><td>${o}</td><td><b>${Math.max(0,n-o)}</b></td></tr>`;}
   if(AN.supports){const o=+(st.owned.support||0);rows+=`<tr><td>${esc(partName("support"))}</td><td>${AN.supports}</td><td>${o}</td><td><b>${Math.max(0,AN.supports-o)}</b></td></tr>`;}
   rows+=`<tr><td>Tamiya Track Clip</td><td>${AN.clips}</td><td>${+(st.owned.clip||0)}</td><td><b>${Math.max(0,AN.clips-(+(st.owned.clip||0)))}</b></td></tr>`;
   const stat=(k,v)=>`<div><small>${k}</small><b>${v}</b></div>`;

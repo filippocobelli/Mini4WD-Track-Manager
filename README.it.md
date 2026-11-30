@@ -190,7 +190,7 @@ Così non sei limitato ai modelli che trovi in rete: lunghezze, angoli, raggi e 
 | **Sella** | rilievo a triangolo dentro ogni corsia |
 | **Washboard** | serie di piccoli dossi |
 | **Onda** | chicane: tutta la sezione serpeggia di lato e finisce in linea (lunghezza, ampiezza, numero di onde) |
-| **Curva sopraelevata** | il fondo si inclina verso l'esterno, 0 alle estremità e fino all'angolo scelto a metà; nervature sotto; divisa per stare sul piatto (anche da Sostituisci: 2 × 45° → una sopraelevata da 90°) |
+| **Curva sopraelevata** | il fondo si inclina verso l'esterno, 0 alle estremità e fino all'angolo scelto a metà (20° di default, come la Japan Cup Tamiya); nervature sotto; divisa per stare sul piatto (anche da Sostituisci: 2 × 45° → una sopraelevata da 90°) |
 | **Supporto rialzo** | appoggio per i tratti sollevati, alto quanto serve |
 
 Il profilo di partenza è misurato sul rettilineo da 200 mm del set (corsie da 115 mm, pareti e pavimento da 2,5 mm,
@@ -215,7 +215,8 @@ Oltre al kit base, il planner conosce questi elementi compatibili con la pista T
 
 | Elemento | Modello | Note |
 |---|---|---|
-| Rettilineo 200 / 215 / 100, curva 45°, cambio corsia | [2 LANE MINI 4WD TRACK](https://makerworld.com/en/models/542904-2-lane-mini-4wd-track) – Pat | kit base |
+| Rettilineo 200 / 215 / 100, curva 45°, cambio corsia | [2 LANE MINI 4WD TRACK](https://makerworld.com/en/models/542904-2-lane-mini-4wd-track) – Pat | kit base; rampa flyover A e parte superiore del cambio corsia con i supporti dello slicer |
+| Curva 45° (originale) | [2 lane 45 degree turn](https://makerworld.com/en/models/116865) – rucdoc | la curva da cui deriva quella del kit di Pat |
 | Salto 200 mm | [Jump](https://makerworld.com/en/models/1373681-2-lane-mini-4wd-track-jump) – Jangyy | ~7 h di stampa |
 | Spirale | [Spiral Track element](https://makerworld.com/en/models/1395843-spiral-track-element-for-2-lane-mini-4wd-track) – Jangyy | misure da verificare |
 | Wall | [Wall Track element](https://makerworld.com/en/models/1418601-wall-track-element-for-2-lane-mini-4wd-track) – Jangyy | misure da verificare |
@@ -224,6 +225,8 @@ Oltre al kit base, il planner conosce questi elementi compatibili con la pista T
 | Sella | [Mini 4WD Track Saddle](https://makerworld.com/en/models/734281-mini-4wd-track-saddle) | 4,6 h di stampa |
 | Salita 225 × 45 | [2 lane Ramp 225 mm](https://makerworld.com/en/models/110185) – rucdoc | sta su un piatto 256 |
 | Rettilineo modulare 240 | [Modular Mini4wd 240mm track set](https://makerworld.com/en/models/248350-modular-mini4wd-240mm-track-set-1) – rucdoc | per stampanti piccole |
+| *(riferimento)* Approccio curva sopraelevata 20° | [Tamiya Mini4wd 20º bank approach](https://makerworld.com/en/models/2987021-tamiya-mini4wd-20o-bank-approach-japan-cup) – sako83 | dima per i freni, non si aggancia alla pista; da qui i 20° della nostra curva sopraelevata |
+| *(riferimento)* Pista modulare ed espandibile | [Mini 4WD Modular and Expandable Track](https://makerworld.com/en/models/3304297-mini-4wd-modular-and-expandable-track) – Agreed | sistema a sé (moduli a corsia singola, 3–4 corsie): compatibilità col kit non dichiarata |
 | Curve di altri raggi | [Single Lane Curve pack](https://makerworld.com/en/models/1132759-mini4wd-single-lane-curve-track-pack) – rucdoc | da aggiungere come pezzo personalizzato |
 
 L'app contiene solo i link: i file STL si scaricano da MakerWorld, con le licenze dei rispettivi autori.

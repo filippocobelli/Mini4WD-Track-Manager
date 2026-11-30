@@ -35,8 +35,8 @@ for (const type of Object.keys(globalThis.M4Engine.TYPES)) {
   ok(r.split === 2 && r.pieces[0].qty === 2, "curve 45° R480 split in 2 for a 256 bed");
   const wv = E.build({ type: "wave", L: 240, A: 12, n: 1 }).pieces[0];
   ok(wv.status === "NoError" && near(wv.size[1], 240, 0.01) && wv.size[0] > 251 && wv.size[0] < 262, "wave 240: the section snakes sideways, ends in line", wv.size.join(" × "));
-  const bkE = E.build({ type: "bank", ang: 90, R: 480, b: 15 });
-  ok(bkE.ok && bkE.split >= 2 && bkE.pieces.every(p => p.status === "NoError" && p.size[2] > 52.5 + 238 * Math.tan(15 * Math.PI / 180) * 0.8), "banked curve 90° 15°: split to fit the bed, outside raised, every part a valid solid", bkE.pieces.map(p => p.size.map(Math.round).join("×")).join(" | "));
+  const bkE = E.build({ type: "bank", ang: 90, R: 480, b: 20 });
+  ok(bkE.ok && bkE.split >= 2 && bkE.pieces.every(p => p.status === "NoError" && p.size[2] > 52.5 + 238 * Math.tan(20 * Math.PI / 180) * 0.8), "banked curve 90° 20°: split to fit the bed, outside raised, every part a valid solid", bkE.pieces.map(p => p.size.map(Math.round).join("×")).join(" | "));
   const small = E.build({ type: "straight", L: 200 }, { bedX: 180, bedY: 180 });
   ok(!small.ok, "250 mm wide straight flagged as off a 180×180 bed");
   ok(E.pending() === 0, "WebAssembly memory freed after each piece");
@@ -274,7 +274,7 @@ ok(co.red >= 2 && co.white && co.body && co.kept === "w" && co.table && co.snapC
 const th = await page.evaluate(() => { st.name = "Con anteprima"; libSave(); tab = "file"; render(); const t = libGet().find(x => x.name === "Con anteprima"); const s = document.querySelector("#libsort"); s.value = "len"; s.dispatchEvent(new Event("change", { bubbles: true })); return { thumb: !!(t.thumb && t.thumb.d && t.thumb.len > 1000), svg: document.querySelectorAll("svg.thumb path").length >= 2, sort: LIBSORT }; });
 ok(th.thumb && th.svg && th.sort === "len", "My tracks: preview with length and size, sort by length", JSON.stringify(th));
 const bk = await page.evaluate(() => { tab = "file"; render(); document.querySelector("[data-preset]").click(); const j0 = AN.joints; const k = st.layout.findIndex(x => x.t === "C45"); sel = k; tab = "sum"; render(); const o = window._swap.find(o => o.kind === "bank"); doSwap(o); const r = { joints: AN.joints - j0, has: !!o, exact: AN.exact, banks: st.layout.filter(x => x.t === "BANK").length, spec: JSON.stringify(specOf(typeMap().BANK)), feat: !!document.querySelector('#cv g[data-i] path.feat') }; sel = st.layout.findIndex(x => x.t === "BANK"); render(); r.back = window._swap.some(o => o.kind === "unbank"); r.note = /4 parti|4 parts/.test(document.querySelector("#pane").innerText); sel = null; tab = "ws"; render(); return r; });
-ok(bk.has && bk.exact && bk.banks === 1 && bk.spec === '{"type":"bank","ang":90,"R":480,"b":15}' && bk.feat && bk.back && bk.note && bk.joints === 2, "banked curve: two 45° become one banked 90° printed in 4 parts (clips counted), still closed, can go back", JSON.stringify(bk));
+ok(bk.has && bk.exact && bk.banks === 1 && bk.spec === '{"type":"bank","ang":90,"R":480,"b":20}' && bk.feat && bk.back && bk.note && bk.joints === 2, "banked curve: two 45° become one banked 90° printed in 4 parts (clips counted), still closed, can go back", JSON.stringify(bk));
 
 const en = await page.evaluate(() => ({ lang: document.documentElement.lang, tab: document.querySelector('[data-tab="inv"]').textContent }));
 ok(en.lang === "en" && en.tab === "Inventory", "starts in English", JSON.stringify(en));

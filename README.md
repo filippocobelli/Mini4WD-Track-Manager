@@ -193,7 +193,7 @@ So you're not limited to the models you find online: you choose lengths, angles,
 | **Saddle** | triangular bump inside each lane |
 | **Washboard** | a series of small bumps |
 | **Wave** | a chicane: the whole section snakes sideways and ends in line (length, amplitude, number of waves) |
-| **Banked curve** | the floor tilts up towards the outside, 0 at the ends and up to the chosen angle in the middle; ribs underneath; split to fit the bed (also via Swap: 2 × 45° → one banked 90°) |
+| **Banked curve** | the floor tilts up towards the outside, 0 at the ends and up to the chosen angle (20° by default, the Tamiya Japan Cup bank) in the middle; ribs underneath; split to fit the bed (also via Swap: 2 × 45° → one banked 90°) |
 | **Raised support** | stand for raised sections, as tall as needed |
 
 The starting profile is measured on the set's 200 mm straight (115 mm lanes, 2.5 mm walls and floor,
@@ -218,7 +218,8 @@ Besides the base kit, the planner knows these elements compatible with the Tamiy
 
 | Element | Model | Notes |
 |---|---|---|
-| 200 / 215 / 100 straights, 45° curve, lane change | [2 LANE MINI 4WD TRACK](https://makerworld.com/en/models/542904-2-lane-mini-4wd-track) – Pat | base kit |
+| 200 / 215 / 100 straights, 45° curve, lane change | [2 LANE MINI 4WD TRACK](https://makerworld.com/en/models/542904-2-lane-mini-4wd-track) – Pat | base kit; flyover ramp A and lane change top with slicer supports |
+| 45° curve (original) | [2 lane 45 degree turn](https://makerworld.com/en/models/116865) – rucdoc | the curve Pat's kit is based on |
 | 200 mm jump | [Jump](https://makerworld.com/en/models/1373681-2-lane-mini-4wd-track-jump) – Jangyy | ~7 h of printing |
 | Spiral | [Spiral Track element](https://makerworld.com/en/models/1395843-spiral-track-element-for-2-lane-mini-4wd-track) – Jangyy | sizes to check |
 | Wall | [Wall Track element](https://makerworld.com/en/models/1418601-wall-track-element-for-2-lane-mini-4wd-track) – Jangyy | sizes to check |
@@ -227,6 +228,8 @@ Besides the base kit, the planner knows these elements compatible with the Tamiy
 | Saddle | [Mini 4WD Track Saddle](https://makerworld.com/en/models/734281-mini-4wd-track-saddle) | 4.6 h of printing |
 | Slope 225 × 45 | [2 lane Ramp 225 mm](https://makerworld.com/en/models/110185) – rucdoc | fits a 256 bed |
 | Modular 240 straight | [Modular Mini4wd 240mm track set](https://makerworld.com/en/models/248350-modular-mini4wd-240mm-track-set-1) – rucdoc | for small printers |
+| *(reference)* 20° bank approach | [Tamiya Mini4wd 20º bank approach](https://makerworld.com/en/models/2987021-tamiya-mini4wd-20o-bank-approach-japan-cup) – sako83 | brake-tuning jig, doesn't attach to the track; source of the 20° of our banked curve |
+| *(reference)* Modular and Expandable Track | [Mini 4WD Modular and Expandable Track](https://makerworld.com/en/models/3304297-mini-4wd-modular-and-expandable-track) – Agreed | a system of its own (single-lane modules, 3–4 lanes): no stated compatibility with the kit |
 | Curves with other radii | [Single Lane Curve pack](https://makerworld.com/en/models/1132759-mini4wd-single-lane-curve-track-pack) – rucdoc | add them as a custom piece |
 
 The app only holds the links: the STL files are downloaded from MakerWorld, under their authors' licences.
