@@ -276,7 +276,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 var(--mono)}
 "use strict";
 let LANG=(()=>{try{return localStorage.getItem("m4wd-lang")||"en";}catch(e){return "en";}})();
 const L=(it,en)=>LANG==="it"?it:en;
-const APP_VERSION="2.11.0";
+const APP_VERSION="2.11.1";
 const $=s=>document.querySelector(s);
 const DEG=Math.PI/180, KEY="m4wd-planner-v1";
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -322,7 +322,7 @@ function defaultParts(){return [
   {id:"jump",name:"Jump 200 mm",kit:0,h:7},
   {id:"saddle",name:"Sella (Track Saddle)",kit:0,h:4.6},
   {id:"wave",name:"Onda 240 mm (Officina)",kit:0,h:3,est:true},
-  {id:"bank",name:"Curva sopraelevata 90° R480 15° (Officina)",kit:0,h:14,est:true},
+  {id:"bank",name:"Curva sopraelevata 90° R480 15° – set di 4 parti (Officina)",kit:0,h:14,est:true},
   {id:"slope",name:"Salita 225 × 45 mm",kit:0,h:4,est:true},
   {id:"rbRamp",name:"Rampa rainbow",kit:0,h:3,est:true},
   {id:"hill",name:"Ramp/Hill",kit:0,h:6,est:true},
@@ -343,7 +343,7 @@ function defaultTypes(){return [
   {id:"HILL",label:"Dosso",name:"Ramp/Hill",kind:"straight",len:600,prof:"hill",parts:{hill:1},segs:2,est:true,x:true,m:"hill"},
   {id:"RUP",label:"Rampa",name:"Rampa rainbow",kind:"straight",len:250,dz:75,prof:"ramp",parts:{rbRamp:1},segs:1,est:true,x:true,m:"rainbow"},
   {id:"SPI",label:"Spirale",name:"Spirale 360°",kind:"curve",ang:360,r:480,dz:120,parts:{spiral:1},segs:8,est:true,x:true,m:"spiral"},
-  {id:"BANK",label:"Bank",name:"Curva sopraelevata 90° (bank)",kind:"curve",ang:90,r:480,prof:"bank",bk:15,parts:{bank:1},segs:1,est:true,x:true},
+  {id:"BANK",label:"Bank",name:"Curva sopraelevata 90° (bank)",kind:"curve",ang:90,r:480,prof:"bank",bk:15,parts:{bank:1},segs:4,est:true,x:true},
   {id:"WAVE",label:"Onda",name:"Onda (chicane)",kind:"straight",len:240,prof:"wave",wa:12,wn:1,parts:{wave:1},segs:1,est:true,x:true},
   {id:"SLP",label:"Salita",name:"Salita 225 (rucdoc)",kind:"straight",len:225,dz:45,prof:"ramp",parts:{slope:1},segs:1,est:true,x:true,m:"slope"},
   {id:"WALL",label:"Wall",name:"Wall",kind:"straight",len:400,prof:"wall",parts:{wall:1},segs:2,est:true,x:true,m:"wall"},
@@ -379,7 +379,8 @@ function carryColors(g){
 function migrate(s){
   const d=defaults();
   for(const p of d.parts)if(!s.parts.find(x=>x.id===p.id))s.parts.push(p);
-  for(const t of d.types){const e=s.types.find(x=>x.id===t.id);if(!e)s.types.push(t);else{e.m=t.m;if(t.x)e.x=true;}}
+  for(const t of d.types){const e=s.types.find(x=>x.id===t.id);if(!e)s.types.push(t);else{e.m=t.m;if(t.x)e.x=true;if(t.prof==="bank")e.segs=t.segs;}}
+  {const bp=s.parts.find(x=>x.id==="bank"),dp=d.parts.find(x=>x.id==="bank");if(bp&&dp)bp.name=dp.name;}
   if(!Array.isArray(s.colors))s.colors=defaultColors();
   s.settings=Object.assign({},d.settings,s.settings||{});if(s.settings.width===240&&s.settings.lane===60){s.settings.width=238;s.settings.lane=59;}s.owned=s.owned||{};s.log=s.log||[];
   return s;
@@ -498,6 +499,8 @@ function pointAt(e,u,o){
   return off(p,o);
 }
 // sideways offset of a wave piece along it: starts and ends in line (same as the printed piece)
+// banked curve: how much of the bank angle at u (0 at the ends, full over the middle half), same as the printed piece
+function bankRamp(u){const t=Math.min(1,Math.min(u,1-u)/0.25);return t*t*(3-2*t);}
 function waveAt(e,u){const A=e.t.wa||12,n=e.t.wn||1;return A*Math.sin(2*Math.PI*n*u)*Math.sin(Math.PI*u)**2;}
 function zAt(e,u){
   const t=e.t;let z=e.z0+(e.z1-e.z0)*(t.kind==="curve"?u:smooth(u));
@@ -900,6 +903,7 @@ function paneSwap(){
   if(!t)return h;
   h+=`<div class="status"><div><b>${L(`Pezzo ${sel+1}: ${tn(t)}`,`Piece ${sel+1}: ${tn(t)}`)}</b><p>${opts.length?L("Sostituiscilo con:","Swap it for:"):L("Per questo pezzo non ci sono sostituzioni.","There are no swaps for this piece.")}</p>`;
   if(opts.length)h+=`<div class="sugg">${opts.map((o,k)=>`<button data-swap="${k}">${esc(o.label)}</button>`).join("")}</div><p class="note" style="margin-top:6px">${L("Se cambia la lunghezza, il planner richiude la pista spostando i rettilinei; il pezzo che hai scelto non viene toccato.","If the length changes, the planner closes the track again by moving straights; the piece you picked is not touched.")}</p>`;
+  if(t.prof==="bank"){const ns=t.segs||1,rise=Math.round(st.settings.width*Math.tan((t.bk||15)*DEG));h+=`<p class="note" style="margin-top:8px">${L(`Si stampa in ${ns} parti da ${nf(t.ang/ns,1)}° (Officina → «Curva sopraelevata»), unite con le clip come una curva normale. Il bordo interno resta a terra, l'esterno sale fino a ${rise} mm a metà curva; sotto ha nervature, niente supporti da aggiungere.`,`Printed in ${ns} parts of ${nf(t.ang/ns,1)}° (Workshop → «Banked curve»), joined with clips like a plain curve. The inner edge stays on the table, the outer one rises up to ${rise} mm mid-curve; ribs underneath, no supports to add.`)}</p>`;}
   h+=`<p style="margin-top:10px"><b>${L("Colore filamento","Filament colour")}</b> <select id="c-scope" aria-label="${L("A quali pezzi","Which pieces")}" data-keep="${COLSCOPE}"><option value="one">${L("solo questo pezzo","this piece only")}</option><option value="same">${L(`tutti i «${tl(t)}»`,`all «${tl(t)}»`)}</option><option value="all">${L("tutta la pista","the whole track")}</option></select></p>${swatches("data-col",it.c)}`;
   return h+`</div></div>`;
 }
@@ -953,7 +957,8 @@ function renderSVG(){
         const u0=e.t.prof==="jump"?.55:e.t.prof==="saddle"?.4:.35,u1=e.t.prof==="jump"?.8:e.t.prof==="saddle"?.6:.65;
         s+=`<path class="feat" d="M${f(pointAt(e,u0,-w+8))}L${f(pointAt(e,u1,-w+8))}L${f(pointAt(e,u1,w-8))}L${f(pointAt(e,u0,w-8))}Z"/>`;
       }
-      if(e.t.prof==="bank"){const sg=e.s>0?-1:1;s+=`<path class="feat" d="${band(e,sg*(w-8),sg*(w-70))}"/>`;}
+      if(e.t.prof==="bank"){const sg=e.s>0?-1:1,ns=e.t.segs||1;s+=`<path class="feat" d="${band(e,sg*(w-8),sg*(w-70))}"/>`;
+        for(let k=1;k<ns;k++){const A=pointAt(e,k/ns,-w),B=pointAt(e,k/ns,w);s+=`<line class="joint" x1="${A.x.toFixed(1)}" y1="${A.y.toFixed(1)}" x2="${B.x.toFixed(1)}" y2="${B.y.toFixed(1)}"/>`;}}
       if(e.t.prof==="wall")s+=`<path class="div" style="stroke-width:16" d="${midline(e,-w)}"/><path class="div" style="stroke-width:16" d="${midline(e,w)}"/>`;
     }
     const J0=off(e.p0,-w),J1=off(e.p0,w);
@@ -1040,7 +1045,7 @@ function build3D(refit){
   function ribbon(pts,arr,whL,whR){
     const n=pts.length;
     for(let k=0;k<n;k++){const a=pts[Math.max(0,k-1)],b=pts[Math.min(n-1,k+1)];let tx=b.x-a.x,ty=b.y-a.y;const l=Math.hypot(tx,ty)||1;tx/=l;ty/=l;pts[k].nx=-ty;pts[k].ny=tx;}
-    const E=(p,s)=>({x:p.x+s*hw*p.nx,y:p.y+s*hw*p.ny,z:p.z});
+    const E=(p,s)=>({x:p.x+s*hw*p.nx,y:p.y+s*hw*p.ny,z:p.z+(p.k||0)*s*hw}); // k: sideways slope (banked curves)
     for(let k=0;k<n-1;k++){
       const L0=E(pts[k],-1),R0=E(pts[k],1),L1=E(pts[k+1],-1),R1=E(pts[k+1],1);
       arr.push(...P(L0.x,L0.y,L0.z),...P(R0.x,R0.y,R0.z),...P(R1.x,R1.y,R1.z),...P(L0.x,L0.y,L0.z),...P(R1.x,R1.y,R1.z),...P(L1.x,L1.y,L1.z));
@@ -1064,8 +1069,9 @@ function build3D(refit){
           const cr=smooth((u-.35)/.3);o=q*lane*(1-2*cr);
           if(q<0){const b=u<.3?smooth(u/.3):u>.7?smooth((1-u)/.3):1;z+=80*b;}
         }
-        if(e.t.prof==="bank"){const sg=e.s>0?-1:1,hwT=st.settings.width/2,d=hwT+sg*o,t2=Math.min(1,Math.min(u,1-u)/0.25),r2=t2*t2*(3-2*t2);z+=Math.max(0,d)*Math.tan((e.t.bk||15)*DEG)*r2;}
-        const p=pointAt(e,u,o);pts.push({x:p.x,y:p.y,z});
+        let sk=0;
+        if(e.t.prof==="bank"){const sg=e.s>0?-1:1,hwT=st.settings.width/2,d=hwT+sg*o,tb=Math.tan((e.t.bk||15)*DEG)*bankRamp(u);z+=Math.max(0,d)*tb;sk=sg*tb;}
+        const p=pointAt(e,u,o);pts.push({x:p.x,y:p.y,z,k:sk});
       }
       const car1=(q<0)!==e.flip;
       ribbon(pts,pc?(car1?cbuf[pc.id].f1:cbuf[pc.id].f2):(car1?buf.f1:buf.f2),q<0?tall:50,q>0?tall:50);
@@ -1074,6 +1080,11 @@ function build3D(refit){
       const u0=e.t.prof==="jump"?.55:.4,u1=e.t.prof==="jump"?.79:.6;
       for(const q of[-1,1]){const A=pointAt(e,u0,q*lane-40),B=pointAt(e,u1,q*lane-40),C=pointAt(e,u1,q*lane+40),D=pointAt(e,u0,q*lane+40),za=zAt(e,u0)+1,zb=zAt(e,u1)+1;
         buf.feat.push(...P(A.x,A.y,za),...P(B.x,B.y,zb),...P(C.x,C.y,zb),...P(A.x,A.y,za),...P(C.x,C.y,zb),...P(D.x,D.y,za));}
+    }
+    if(e.t.prof==="bank"){ // outside skirt from the table up to the raised edge (the printed piece has ribs and a skirt there)
+      const sg=e.s>0?-1:1,hwT=st.settings.width/2,tb=Math.tan((e.t.bk||15)*DEG);let prev=null;
+      for(let k=0;k<=n;k++){const u=k/n,q=pointAt(e,u,sg*(hwT-2)),zt=zAt(e,u)+2*hwT*tb*bankRamp(u)-4,cur={x:q.x,y:q.y,z:zt};
+        if(prev&&(prev.z>0.5||cur.z>0.5)){const zb=zAt(e,u);W.push(...P(prev.x,prev.y,zb),...P(cur.x,cur.y,zb),...P(cur.x,cur.y,cur.z),...P(prev.x,prev.y,zb),...P(cur.x,cur.y,cur.z),...P(prev.x,prev.y,prev.z));}prev=cur;}
     }
     if(isLC)for(const u of[.38,.62]){const p=pointAt(e,u,-lane*(1-2*smooth((u-.35)/.3)));pillars.push({p:{...p,h:e.p0.h},z:e.z0+76,narrow:true});}
   });

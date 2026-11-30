@@ -5,6 +5,12 @@ Versions follow [Semantic Versioning](https://semver.org/): MAJOR.MINOR.PATCH.
 - MINOR: new compatible features (e.g. 1.1.0)
 - MAJOR: changes that break tracks or saved data (e.g. 2.0.0)
 
+## [2.11.1] - 2026-11-30
+
+- Banked curve: the 3D view now shows the floor tilted towards the outside (it looked flat) and the outer skirt.
+- Banked curve: it is printed in 4 parts of 22.5° joined with clips; the plan shows where it splits, the clips are
+  counted, the parts list says "set of 4 parts" and the selected piece explains how it is printed.
+
 ## [2.11.0] - 2026-11-30
 
 Ideas from the Pimentoso track editor.
