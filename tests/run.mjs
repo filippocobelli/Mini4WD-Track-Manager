@@ -103,6 +103,8 @@ await page.evaluate(() => { const s = { ...JSON.parse(localStorage.getItem(KEY))
 await page.reload(); await page.waitForTimeout(300);
 const old = await page.evaluate(() => ({ curve: st.settings.curve, c45: st.layout.filter(x => x.t === "C45").length, exact: AN.exact, preset: PRESETS.ovale.items().filter(x => x.t === "C45").length }));
 ok(old.curve === "C45" && old.c45 === 8 && old.exact && old.preset === 8, "existing track with 45° curves keeps them after the update", JSON.stringify(old));
+const kit = await page.evaluate(() => ({ lc: !!st.types.find(t => t.id === "LC").est, est: st.parts.filter(p => ["s200","s215","s100","c22","c45","rampA","rampB","lcA","lcB","lcTopA","lcTopB"].includes(p.id) && (p.est || !p.g)).map(p => p.id), lcLen: st.types.find(t => t.id === "LC").len }));
+ok(!kit.lc && kit.est.length === 0 && kit.lcLen === 830, "kit v1.2 pieces measured: lane change 830 mm, hours and grams from Pat's profiles", JSON.stringify(kit));
 
 const res = await page.evaluate(() => {
   const out = {};

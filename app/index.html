@@ -276,7 +276,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 var(--mono)}
 "use strict";
 let LANG=(()=>{try{return localStorage.getItem("m4wd-lang")||"en";}catch(e){return "en";}})();
 const L=(it,en)=>LANG==="it"?it:en;
-const APP_VERSION="2.14.0";
+const APP_VERSION="2.15.0";
 const $=s=>document.querySelector(s);
 const DEG=Math.PI/180, KEY="m4wd-planner-v1";
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -312,17 +312,17 @@ const tl=t=>LANG==="en"&&TYPE_EN[t.id]&&!t.custom?TYPE_EN[t.id][1]:t.label;
 const NOTE_EN={"+1 kit base":"+1 base kit","Modifica manuale":"Manual change","Magazzino azzerato":"Inventory cleared"};
 const noteText=n=>LANG==="it"?n:(NOTE_EN[n]||n.replace(/^Stampati per «/,"Printed for «"));
 function defaultParts(){return [
-  {id:"s200",name:"Rettilineo 200 mm",kit:2,h:2.3},
-  {id:"s215",name:"Rettilineo 215 mm",kit:2,h:2.45},
-  {id:"s100",name:"Rettilineo 100 mm",kit:2,h:1.15},
-  {id:"c22",name:"Curva 22,5° (v1.2)",kit:0,h:4.2},
-  {id:"c45",name:"Curva 45° (v1.0)",kit:8,h:3.5},
-  {id:"rampA",name:"Flyover Ramp A",kit:2,h:4.2,est:true,sup:true},
-  {id:"rampB",name:"Flyover Ramp B",kit:2,h:4.2,est:true},
-  {id:"lcA",name:"Lane Change A",kit:1,h:4.2,est:true},
-  {id:"lcB",name:"Lane Change B",kit:1,h:4.2,est:true},
-  {id:"lcTopA",name:"Lane Change Top A",kit:1,h:4.2,est:true,sup:true},
-  {id:"lcTopB",name:"Lane Change Top B",kit:1,h:4.2,est:true,sup:true},
+  {id:"s200",name:"Rettilineo 200 mm",kit:2,h:4.57,g:196},
+  {id:"s215",name:"Rettilineo 215 mm",kit:2,h:4.93,g:212},
+  {id:"s100",name:"Rettilineo 100 mm",kit:2,h:2.6,g:106},
+  {id:"c22",name:"Curva 22,5° (v1.2)",kit:0,h:4.18,g:179},
+  {id:"c45",name:"Curva 45° (v1.0)",kit:8,h:3.52,g:147},
+  {id:"rampA",name:"Flyover Ramp A",kit:2,h:10.45,g:244,sup:true},
+  {id:"rampB",name:"Flyover Ramp B",kit:2,h:2.88,g:118},
+  {id:"lcA",name:"Lane Change A",kit:1,h:2.78,g:118},
+  {id:"lcB",name:"Lane Change B",kit:1,h:2.67,g:112},
+  {id:"lcTopA",name:"Lane Change Top A",kit:1,h:4.05,g:150,sup:true},
+  {id:"lcTopB",name:"Lane Change Top B",kit:1,h:3.9,g:144,sup:true},
   {id:"jump",name:"Jump 200 mm",kit:0,h:7},
   {id:"saddle",name:"Sella (Track Saddle)",kit:0,h:4.6},
   {id:"wave",name:"Onda 240 mm (Officina)",kit:0,h:3,est:true},
@@ -343,7 +343,7 @@ function defaultTypes(){return [
   {id:"S100",label:"100",name:"Rettilineo 100",kind:"straight",len:100,parts:{s100:1},segs:1,m:"base"},
   {id:"C22",label:"22,5°",name:"Curva 22,5° (v1.2)",kind:"curve",ang:22.5,r:486,parts:{c22:1},segs:1,m:"base"},
   {id:"C45",label:"45°",name:"Curva 45° (v1.0)",kind:"curve",ang:45,r:198,parts:{c45:1},segs:1,m:"base"},
-  {id:"LC",label:"Cambio",name:"Cambio corsia (rampe + ponte)",kind:"lane",len:830,parts:{rampA:2,rampB:2,lcA:1,lcB:1,lcTopA:1,lcTopB:1},segs:6,est:true,m:"base"},
+  {id:"LC",label:"Cambio",name:"Cambio corsia (rampe + ponte)",kind:"lane",len:830,parts:{rampA:2,rampB:2,lcA:1,lcB:1,lcTopA:1,lcTopB:1},segs:6,m:"base"},
   {id:"J200",label:"Salto",name:"Jump 200",kind:"straight",len:200,prof:"jump",parts:{jump:1},segs:1,x:true,m:"jump"},
   {id:"SAD",label:"Sella",name:"Rettilineo 200 + sella",kind:"straight",len:200,prof:"saddle",parts:{s200:1,saddle:1},segs:1,x:true,m:"saddle"},
   {id:"HILL",label:"Dosso",name:"Ramp/Hill",kind:"straight",len:600,prof:"hill",parts:{hill:1},segs:2,est:true,x:true,m:"hill"},
@@ -393,6 +393,8 @@ function migrate(s){
   for(const t of d.types){const e=s.types.find(x=>x.id===t.id);if(!e)s.types.push(t);else{e.m=t.m;if(t.x)e.x=true;if(t.prof==="bank"){e.segs=t.segs;e.bk=t.bk;}if(["C45","SPI","BANK"].includes(t.id))e.r=t.r;/* v1.0 45° radius measured from the STL (was a guess) */}}
   {const bp=s.parts.find(x=>x.id==="bank"),dp=d.parts.find(x=>x.id==="bank");if(bp&&dp)bp.name=dp.name;}
   for(const dp of d.parts)if(dp.sup){const x=s.parts.find(q=>q.id===dp.id);if(x)x.sup=true;}
+  for(const dp of d.parts)if(dp.g){const x=s.parts.find(q=>q.id===dp.id);if(x){x.h=dp.h;x.g=dp.g;delete x.est;}}
+  {const lt=s.types.find(t=>t.id==="LC"),dl=d.types.find(t=>t.id==="LC");if(lt&&dl&&!dl.est)delete lt.est;}
   if(!Array.isArray(s.colors))s.colors=defaultColors();
   // existing tracks keep the 45° curves they were built with; new ones use Pat's v1.2 22.5° (Tamiya size)
   if(s.settings&&!("curve" in s.settings))s.settings.curve=((s.layout||[]).some(x=>x.t==="C45")||+((s.owned||{}).c45||0)>0)?"C45":"C22";
@@ -973,10 +975,11 @@ function renderSVG(){
     const pc=colorOf(e.it.c);
     s+=`<g data-i="${e.i}" class="${isSel?"sel ":""}${elev?"elev":""}" style="cursor:pointer"><path class="body" d="${band(e,-w,w)}"${pc?` style="fill:${pc.hex}"`:""}/>`;
     if(e.t.kind==="lane"){
-      const L=st.settings.lane,A=off(e.p0,-L),B=off(e.p1,L),C=off(e.p0,L),D=off(e.p1,-L);
-      const m1=pointAt(e,.3,-w),m2=pointAt(e,.7,-w),m3=pointAt(e,.7,w),m4=pointAt(e,.3,w);
+      const L=st.settings.lane,r0=240/830,r1=1-r0; /* Pat's pieces: ramp 240, crossover 350, ramp 240 */
+      const ln=q=>[0,r0,r1,1].map((u,k)=>pointAt(e,u,k<2?q*L:-q*L));
+      const m1=pointAt(e,r0,-w),m2=pointAt(e,r1,-w),m3=pointAt(e,r1,w),m4=pointAt(e,r0,w);
       s+=`<path class="bridge" d="M${f(m1)}L${f(m2)}L${f(m3)}L${f(m4)}Z"/>`;
-      s+=`<path class="${e.flip?"x2":"x1"}" d="M${f(A)}L${f(B)}" opacity=".7"/><path class="${e.flip?"x1":"x2"}" d="M${f(C)}L${f(D)}" opacity=".7"/>`;
+      s+=`<path class="${e.flip?"x2":"x1"}" d="M${ln(-1).map(f).join("L")}" fill="none" opacity=".7"/><path class="${e.flip?"x1":"x2"}" d="M${ln(1).map(f).join("L")}" fill="none" opacity=".7"/>`;
     }else{
       s+=`<path class="${a}" d="${band(e,-w,0)}"/><path class="${b}" d="${band(e,0,w)}"/><path class="div" d="${midline(e,0)}"/>`;
       if(e.t.prof==="jump"||e.t.prof==="saddle"||e.t.prof==="hill"||e.t.prof==="washboard"){
@@ -1091,9 +1094,9 @@ function build3D(refit){
       const pts=[];
       for(let k=0;k<=n;k++){
         const u=k/n;let o=q*lane,z=zAt(e,u);
-        if(isLC){
-          const cr=smooth((u-.35)/.3);o=q*lane*(1-2*cr);
-          if(q<0){const b=u<.3?smooth(u/.3):u>.7?smooth((1-u)/.3):1;z+=80*b;}
+        if(isLC){ // Pat's pieces: ramp 240 (+52.6), crossover 350 (lanes swap 117.5 mm, upper one +20 mid-way), ramp 240
+          const r0=240/830,r1=1-r0,cr=smooth((u-r0)/(r1-r0));o=q*lane*(1-2*cr);
+          if(q<0){z+=u<r0?52.6*u/r0:u>r1?52.6*(1-u)/r0:52.6+20.3*Math.sin(Math.PI*(u-r0)/(r1-r0));}
         }
         let sk=0;
         if(e.t.prof==="bank"){const sg=e.s>0?-1:1,hwT=st.settings.width/2,d=hwT+sg*o,tb=Math.tan((e.t.bk||20)*DEG)*bankRamp(u);z+=Math.max(0,d)*tb;sk=sg*tb;}
@@ -1112,7 +1115,7 @@ function build3D(refit){
       for(let k=0;k<=n;k++){const u=k/n,q=pointAt(e,u,sg*(hwT-2)),zt=zAt(e,u)+2*hwT*tb*bankRamp(u)-4,cur={x:q.x,y:q.y,z:zt};
         if(prev&&(prev.z>0.5||cur.z>0.5)){const zb=zAt(e,u);W.push(...P(prev.x,prev.y,zb),...P(cur.x,cur.y,zb),...P(cur.x,cur.y,cur.z),...P(prev.x,prev.y,zb),...P(cur.x,cur.y,cur.z),...P(prev.x,prev.y,prev.z));}prev=cur;}
     }
-    if(isLC)for(const u of[.38,.62]){const p=pointAt(e,u,-lane*(1-2*smooth((u-.35)/.3)));pillars.push({p:{...p,h:e.p0.h},z:e.z0+76,narrow:true});}
+
   });
   const mk=(arr,color,opts={})=>{if(!arr.length)return;const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.Float32BufferAttribute(arr,3));geo.computeVertexNormals();
     const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial(Object.assign({color,side:THREE.DoubleSide,roughness:.75,metalness:0},opts)));m.castShadow=true;m.receiveShadow=true;grp.add(m);};
@@ -1252,11 +1255,11 @@ function wsOpen(pid){
 function paneBom(){return paneBom0()+`<div style="margin-top:14px"><h2>${L("Colori","Colours")}</h2><p class="note">${L("Colora tutta la pista con un tocco, oppure seleziona un pezzo sulla pianta e scegli il colore in «Riepilogo» (solo quel pezzo, tutti quelli uguali o tutta la pista).","Colour the whole track with one tap, or select a piece on the plan and pick its colour in «Summary» (that piece, all the same ones or the whole track).")}</p>${swatches("data-col-all",(()=>{const c=new Set(st.layout.map(x=>x.c||""));return c.size===1?[...c][0]:"-";})())}${colorTable()||`<p class="note">${L("Nessun pezzo colorato.","No coloured pieces.")}</p>`}</div>`;}
 function paneBom0(){
   const need=bom();
-  let rows="",tp=0,th=0,tn=0;
+  let rows="",tp=0,th=0,tn=0,tg=0;
   for(const p of st.parts){
     const n=need[p.id]||0,o=+(st.owned[p.id]||0),todo=Math.max(0,n-o),extra=p.kit?Math.max(0,n-p.kit):0;
     if(p.id==="support"||(!n&&!o))continue;
-    tn+=n;tp+=todo;th+=todo*p.h;
+    tn+=n;tp+=todo;th+=todo*p.h;tg+=todo*(p.g||0);
     rows+=`<tr><td>${esc(pn(p))}${p.est?`<span class="chip" title="${L("Ore di stampa stimate","Estimated print hours")}">${L("stima","est.")}</span>`:""}${p.sup?`<span class="chip" title="${L("Il designer indica di stampare con i supporti dello slicer","The designer says to print with slicer supports")}">${L("con supporti","supports")}</span>`:""}${extra?`<br><small style="color:var(--muted)">${extra} ${L("oltre il kit base","beyond the base kit")}</small>`:""}${todo?partActs(p.id):""}</td><td class="n">${n}</td>
       <td class="n"><input type="number" min="0" id="own-${p.id}" aria-label="${L("Già stampati","Already printed")} ${esc(pn(p))}" data-own="${p.id}" value="${o}"></td><td class="n"><b>${todo}</b></td><td class="n">${nf(todo*p.h,1)}</td></tr>`;
   }
@@ -1266,10 +1269,10 @@ function paneBom0(){
   const clips=AN.clips,oc=+(st.owned.clip||0);
   rows+=`<tr><td>Tamiya Track Clip</td><td class="n">${clips}</td><td class="n"><input type="number" min="0" id="own-clip" aria-label="${L("Clip già stampate","Clips already printed")}" data-own="clip" value="${oc}"></td><td class="n"><b>${Math.max(0,clips-oc)}</b></td><td class="n">–</td></tr>`;
   return `<div class="tw"><table><thead><tr><th>${L("Parte","Part")}</th><th class="n">${L("Servono","Needed")}</th><th class="n">${L("In magazzino","In stock")}</th><th class="n">${L("Da stampare","To print")}</th><th class="n">${L("Ore","Hours")}</th></tr></thead><tbody>${rows}</tbody>
-    <tfoot><tr><td>${L("Totale pezzi pista","Total track pieces")}</td><td class="n">${tn}</td><td></td><td class="n">${tp}</td><td class="n">${nf(th,1)} h</td></tr></tfoot></table></div>
+    <tfoot><tr><td>${L("Totale pezzi pista","Total track pieces")}</td><td class="n">${tn}</td><td></td><td class="n">${tp}</td><td class="n">${nf(th,1)} h${tg?`<br><small style="color:var(--muted)" title="${L("Filamento dei pezzi pista con peso noto","Filament for track pieces with known weight")}">≈ ${nf(tg/1000,1)} kg</small>`:""}</td></tr></tfoot></table></div>
     <div class="btns"><button class="btn primary" data-act="own-print">${L("Ho stampato i mancanti","I printed the missing ones")}</button><button class="btn" data-act="ws-zip-miss">${L("ZIP STL dei mancanti","STL ZIP of the missing ones")}</button><button class="btn" data-act="copy-bom">${L("Copia lista","Copy list")}</button></div>
     <p class="note">${L("Per ogni pezzo da stampare: «MakerWorld» apre il modello originale, «Genera STL» lo crea nell'Officina con le tue misure. Lo ZIP contiene solo i pezzi che non hai in magazzino.","For each piece to print: «MakerWorld» opens the original model, «Make STL» builds it in the Workshop with your sizes. The ZIP holds only the pieces you don't have in stock.")}</p>
-    <p class="note">${L(`Ore riferite ai profili di stampa pubblicati. Curve, 215, Jump e Sella dai dati MakerWorld; le altre sono stime. Clip: ${st.settings.clips} per giunto, ${AN.joints} giunti. «In magazzino» è condiviso con la scheda Magazzino.`,`Hours refer to the published print profiles. Curves, 215, Jump and Saddle come from MakerWorld; the others are estimates. Clips: ${st.settings.clips} per joint, ${AN.joints} joints. «In stock» is shared with the Inventory tab.`)}</p>`;
+    <p class="note">${L(`Ore e grammi dai profili di stampa di Pat (kit v1.2, MakerWorld 542904); i pezzi segnati «stima» sono calcolati. Clip: ${st.settings.clips} per giunto, ${AN.joints} giunti. «In magazzino» è condiviso con la scheda Magazzino.`,`Hours and grams come from Pat's print profiles (kit v1.2, MakerWorld 542904); pieces marked «est.» are calculated. Clips: ${st.settings.clips} per joint, ${AN.joints} joints. «In stock» is shared with the Inventory tab.`)}</p>`;
 }
 function paneMod(){
   const need=bom(),T=typeMap();
@@ -1298,7 +1301,7 @@ function paneCat(){
     h+=`<td class="n">${t.dz?`<input type="number" id="t-${t.id}-dz" aria-label="${L("Dislivello","Rise")} ${esc(tn(t))}" data-type="${t.id}" data-k="dz" value="${t.dz}">`:"–"}</td>`;
     h+=`<td class="n">${t.custom?`<button class="ab danger" data-deltype="${t.id}" aria-label="${L("Rimuovi","Remove")} ${esc(tn(t))}">✕</button>`:""}</td></tr>`;
   }
-  h+=`</tbody></table></div><p class="note" style="margin-top:8px">${L("Raggio misurato sull'asse della pista. Curve 22,5° v1.2 (486) e 45° v1.0 (198) misurate dagli STL di Pat; il cambio corsia (830) è ancora una stima: misuralo sui tuoi pezzi e correggilo qui.","Radius measured on the track centre line. 22.5° v1.2 (486) and 45° v1.0 (198) curves measured from Pat's STLs; the lane change (830) is still an estimate: measure your pieces and fix it here.")}</p></div>`;
+  h+=`</tbody></table></div><p class="note" style="margin-top:8px">${L("Raggio misurato sull'asse della pista. Misure prese dai file di Pat: curve 22,5° v1.2 (486) e 45° v1.0 (198); cambio corsia 830 = rampa 240 + scambio 350 + rampa 240, la corsia sopra sale a 55 mm e a 73 mm a metà.","Radius measured on the track centre line. Sizes taken from Pat's files: 22.5° v1.2 (486) and 45° v1.0 (198) curves; lane change 830 = 240 ramp + 350 crossover + 240 ramp, the upper lane rises to 55 mm and 73 mm mid-way.")}</p></div>`;
   h+=`<div><h2>${L("Parti stampate","Printed parts")}</h2><div class="tw"><table><thead><tr><th>${L("Parte","Part")}</th><th class="n">${L("Nel kit","In kit")}</th><th class="n">${L("Ore/pz","Hours/pc")}</th></tr></thead><tbody>`;
   for(const p of st.parts)h+=`<tr><td>${esc(pn(p))}</td><td class="n"><input type="number" min="0" id="p-${p.id}-kit" aria-label="${L("Quantità nel kit","Quantity in kit")}" data-part="${p.id}" data-k="kit" value="${p.kit}"></td><td class="n"><input type="number" min="0" step="0.05" id="p-${p.id}-h" aria-label="${L("Ore per pezzo","Hours per piece")}" data-part="${p.id}" data-k="h" value="${p.h}"></td></tr>`;
   h+=`</tbody></table></div></div>`;

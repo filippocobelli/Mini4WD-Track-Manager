@@ -5,6 +5,14 @@ Versions follow [Semantic Versioning](https://semver.org/): MAJOR.MINOR.PATCH.
 - MINOR: new compatible features (e.g. 1.1.0)
 - MAJOR: changes that break tracks or saved data (e.g. 2.0.0)
 
+## [2.15.0] - 2026-12-01
+
+- **Lane change measured from Pat's v1.2 kit**: 830 mm = ramp 240 + crossover 350 + ramp 240. The lanes swap in the
+  middle 350 mm (lateral 117.5 mm); the upper lane climbs to 55 mm on a ~22% ramp and reaches 73 mm mid-crossover.
+  2D and 3D now draw it that way; it is no longer marked as an estimate.
+- **Hours and grams from Pat's print profiles** for every kit piece (straights, 22.5° and 45° curves, ramps A/B,
+  lane change A/B and top A/B). Parts shows the total filament (kg) next to the hours. Saved data is updated.
+
 ## [2.14.0] - 2026-12-01
 
 - **v1.0 45° curve measured from Pat's STL**: centre-line radius **198 mm** (it was a 480 mm estimate). The kit oval

@@ -240,8 +240,8 @@ dislivello delle rampe, quantità nel kit e ore di stampa per pezzo. Puoi aggiun
 (rettilinei o curve di qualsiasi angolo e raggio) che compaiono nella barra come gruppo *Miei*.
 
 > I raggi delle curve in asse sono misurati dagli STL di Pat: 486 mm per la curva v1.2 da 22,5°, 198 mm per la
-> curva v1.0 da 45°. La lunghezza del cambio corsia (830 mm) è ancora una stima: misurala sui tuoi pezzi e
-> correggila qui, tutti i calcoli si aggiornano.
+> curva v1.0 da 45°. Anche il cambio corsia è misurato dal kit v1.2: 830 mm = rampa 240 + scambio 350 + rampa
+> 240. Se i tuoi pezzi differiscono, correggili qui: tutti i calcoli si aggiornano.
 
 ### Circuiti
 

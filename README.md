@@ -243,8 +243,8 @@ quantity in the kit and print hours per piece. You can add **custom pieces**
 (straights or curves of any angle and radius) that show up in the bar as the *Mine* group.
 
 > Curve radii on the centre line are measured from Pat's STLs: 486 mm for the v1.2 22.5° curve, 198 mm for the
-> v1.0 45° curve. The lane change length (830 mm) is still an estimate: measure your pieces and fix it here, every
-> calculation updates.
+> v1.0 45° curve. The lane change is measured from the v1.2 kit too: 830 mm = ramp 240 + crossover 350 +
+> ramp 240. If your pieces differ, fix them here: every calculation updates.
 
 ### Tracks
 
