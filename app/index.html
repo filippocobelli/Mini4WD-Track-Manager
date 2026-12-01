@@ -277,7 +277,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 var(--mono)}
 "use strict";
 let LANG=(()=>{try{return localStorage.getItem("m4wd-lang")||"en";}catch(e){return "en";}})();
 const L=(it,en)=>LANG==="it"?it:en;
-const APP_VERSION="2.15.1";
+const APP_VERSION="2.16.0";
 const $=s=>document.querySelector(s);
 const DEG=Math.PI/180, KEY="m4wd-planner-v1";
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1361,7 +1361,7 @@ function paneInv(){
   for(const id of ids){const p=st.parts.find(x=>x.id===id),o=+(st.owned[id]||0);tot+=id==="clip"?0:o;
     h+=`<tr><td>${esc(partName(id))}</td><td class="n">${kitOf(p)||"–"}</td><td class="n"><span class="qty"><button data-inc="${id}" data-q="-1" aria-label="${L("Togli uno","Remove one")} ${esc(partName(id))}">−</button><input type="number" min="0" id="inv-${id}" aria-label="${L("In magazzino","In stock")} ${esc(partName(id))}" data-own="${id}" value="${o}"><button data-inc="${id}" data-q="1" aria-label="${L("Aggiungi uno","Add one")} ${esc(partName(id))}">+</button></span></td></tr>`;}
   h+=`</tbody><tfoot><tr><td>${L("Totale pezzi pista","Total track pieces")}</td><td></td><td class="n">${tot}</td></tr></tfoot></table></div>
-  <div class="btns"><button class="btn" data-act="own-kit">${L("+ 1 kit base completo","+ 1 full base kit")}</button><button class="btn" data-act="own-zero">${L("Azzera magazzino","Clear inventory")}</button></div>
+  <div class="btns"><button class="btn primary" data-act="rnd-stock">🎲 ${L("3 circuiti con questi pezzi","3 tracks with these pieces")}</button><button class="btn" data-act="own-kit">${L("+ 1 kit base completo","+ 1 full base kit")}</button><button class="btn" data-act="own-zero">${L("Azzera magazzino","Clear inventory")}</button></div>
   <div><h2>${L("Storico","History")}${st.log.length?` <small style="font:12px var(--body);text-transform:none;letter-spacing:0">(${st.log.length} ${L("movimenti","changes")})</small>`:""}</h2>`;
   if(!st.log.length)h+=`<p class="note" style="margin-top:6px">${L("Ancora nessun movimento.","No changes yet.")}</p>`;
   else{h+=`<ul class="log" style="margin-top:6px">`+st.log.map(l=>`<li><time>${new Date(l.t).toLocaleString(LANG==="it"?"it-IT":"en-GB",{day:"2-digit",month:"2-digit",year:"2-digit",hour:"2-digit",minute:"2-digit"})}</time><span><span class="${l.q>0?"pos":"neg"}">${l.q>0?"+":""}${l.q}</span> ${esc(partName(l.p))}${l.n?` <small style="color:var(--muted)">· ${esc(noteText(l.n))}</small>`:""}</span></li>`).join("")+`</ul>
@@ -1442,7 +1442,18 @@ const FEATS=[
   {id:"speed",label:["Velocità","Speed"]},{id:"tech",label:["Tecnica","Technical"]},{id:"rainbow",label:["Sopraelevata","Raised"]},
   {id:"spiral",label:["Spirale","Spiral"]},{id:"compact",label:["Compatta","Compact"]}
 ];
-let rndRes=null,rndErr="";
+let rndRes=null,rndErr="",rndNote="";
+/* with «only pieces in stock», options the stock can't satisfy are dropped one at a time (jumps first, the lane
+   change last) so the user still gets 3 tracks; the dropped ones are named in a note */
+function randomAuto(){
+  const RS=st.settings.rnd;let r=randomGen();if(r.res||RS.src!=="stock")return{...r,note:""};
+  const keep={...RS.feat},drop=[];
+  for(const k of["park","jump","spiral","rainbow","compact","tech","speed","lc"]){if(!RS.feat[k])continue;RS.feat={...RS.feat,[k]:false};drop.push(k);r=randomGen();if(r.res)break;}
+  RS.feat=keep;
+  if(!r.res)return{...r,note:""};
+  const nm=drop.map(k=>pv(FEATS.find(f=>f.id===k).label).toLowerCase()).join(", ");
+  return{...r,note:L(`Con i pezzi in magazzino non si può avere: ${nm}. Ecco i circuiti senza.`,`The pieces in stock don't allow: ${nm}. Here are the tracks without.`)};
+}
 function randomGen(){
   const T=typeMap(),S=st.settings,RS=S.rnd,F=RS.feat;
   const useRoom=RS.src!=="stock",stockOnly=RS.src!=="room";
@@ -1574,6 +1585,7 @@ function paneGen0(){
   <div class="btns" style="margin-top:10px"><button class="btn primary" data-act="rnd">🎲 ${L("Genera 3 circuiti","Generate 3 tracks")}</button></div>
   <p class="note" style="margin-top:6px">${L("Ogni clic dà circuiti diversi. Pista jump = salti, sella e dosso; Sopraelevata = curva rialzata con rampe rainbow.","Every click gives different tracks. Jump track = jumps, saddle and hill; Raised = turn lifted on rainbow ramps.")}</p>`;
   if(rndErr)h+=`<p class="note" style="color:var(--bad);margin-top:6px">${esc(rndErr)}</p>`;
+  if(rndNote&&rndRes)h+=`<p class="note" style="color:var(--warn);margin-top:6px">${esc(rndNote)}</p>`;
   if(rndRes&&rndRes.length)h+=`<div class="cards" style="margin-top:10px">`+rndRes.map((c,k)=>cardHTML(c,"r"+k)).join("")+`</div>`;
   h+=`</div><div><h2>${L("Alternative ordinate","Sorted alternatives")}</h2><p class="note" style="margin:6px 0">${L("Ovali, rettangoli e ottagoni che entrano nello spazio, dal più economico al più lungo.","Ovals, rectangles and octagons that fit the space, from cheapest to longest.")}</p>
   <label class="check" for="g-lc"><input type="checkbox" id="g-lc" data-set="genLC" ${s.genLC?"checked":""}> ${L("Includi il cambio corsia","Include the lane change")}</label>
@@ -2053,7 +2065,8 @@ pane.addEventListener("click",e=>{
   else if(a==="own-zero")commit(()=>{for(const k of Object.keys(st.owned))setOwned(k,0,"Magazzino azzerato");});
   else if(a==="log-clear")commit(()=>{st.log=[];});
   else if(a==="own-print"){const need=bom();commit(()=>{for(const[k,n]of Object.entries(need))setOwned(k,Math.max(+st.owned[k]||0,n),`Stampati per «${st.name||"circuito"}»`);if(AN.supports)setOwned("support",Math.max(+st.owned.support||0,AN.supports),`Stampati per «${st.name||"circuito"}»`);setOwned("clip",Math.max(+st.owned.clip||0,AN.clips),`Stampati per «${st.name||"circuito"}»`);});toast(L("Magazzino aggiornato","Inventory updated"));}
-  else if(a==="rnd"){const r=randomGen();rndErr=r.err||"";rndRes=r.res||null;renderPane();}
+  else if(a==="rnd"){const r=randomAuto();rndErr=r.res?"":r.err||"";rndNote=r.note||"";rndRes=r.res||null;renderPane();}
+  else if(a==="rnd-stock"){st.settings.rnd.src="stock";save();const r=randomAuto();rndErr=r.res?"":r.err||"";rndNote=r.note||"";rndRes=r.res||null;tab="gen";renderPane();const c=document.querySelector(".cards");if(c)c.scrollIntoView({block:"start"});}
   else if(a==="gen"){genRes=generate();renderPane();if(!genRes.length)toast(L("Nessun tracciato entra nello spazio indicato.","No layout fits in the given space."));}
   else if(a==="copy-bom"){const need=bom();const lines=st.parts.filter(p=>need[p.id]).map(p=>`${Math.max(0,need[p.id]-(+st.owned[p.id]||0))} × ${pn(p)}`);if(AN.supports)lines.push(`${Math.max(0,AN.supports-(+st.owned.support||0))} × ${partName("support")}`);lines.push(`${Math.max(0,AN.clips-(+st.owned.clip||0))} × Tamiya Track Clip`);copy(`${st.name||L("Circuito","Track")} — ${L("da stampare","to print")}\n`+lines.join("\n"));}
   else if(a==="copy-json")copy(JSON.stringify(st));

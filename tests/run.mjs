@@ -109,6 +109,10 @@ await page.evaluate(() => { const s = JSON.parse(JSON.stringify(st)); s.types = 
 await page.reload(); await page.waitForTimeout(500);
 const mig = await page.evaluate(() => ({ t: st.types.map(t => t.id).slice(3, 5).join(), last: st.types.at(-1).id, p: st.parts.map(x => x.id).slice(3, 5).join(), est: !!st.types.find(t => t.id === "C45").est, kit: st.parts.find(x => x.id === "c22").kit }));
 ok(mig.t === "C22,C45" && mig.last === "X1" && mig.p === "c22,c45" && !mig.est && mig.kit === 16, "update puts the 22.5° curve next to the 45° one in Catalogue and Inventory, own pieces last", JSON.stringify(mig));
+await page.evaluate(() => { st.owned = {}; for (const x of st.parts) if (kitOf(x)) st.owned[x.id] = kitOf(x) * 2; st.settings.rnd.feat = { lc: true, jump: true }; tab = "inv"; renderPane(); });
+await page.click('[data-act="rnd-stock"]'); await page.waitForTimeout(300);
+const rs = await page.evaluate(() => ({ tab, n: rndRes ? rndRes.length : 0, note: rndNote, err: rndErr, kept: st.settings.rnd.feat.jump, cards: document.querySelectorAll(".cards .card, .cards > *").length }));
+ok(rs.tab === "gen" && rs.n === 3 && !rs.err && /salt|jump/i.test(rs.note) && rs.kept, "Inventory → 3 tracks with the pieces in stock, options the stock can't do are skipped with a note", JSON.stringify(rs));
 
 const res = await page.evaluate(() => {
   const out = {};

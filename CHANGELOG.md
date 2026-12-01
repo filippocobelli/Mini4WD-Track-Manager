@@ -5,6 +5,13 @@ Versions follow [Semantic Versioning](https://semver.org/): MAJOR.MINOR.PATCH.
 - MINOR: new compatible features (e.g. 1.1.0)
 - MAJOR: changes that break tracks or saved data (e.g. 2.0.0)
 
+## [2.16.0] - 2026-12-01
+
+- **3 tracks with the pieces you have**: new button in Inventory; it generates 3 different closed tracks using only
+  the pieces in stock and opens them in Ideas.
+- Random tracks from stock: options the stock can't give (e.g. jumps without jump pieces) are skipped and named in a
+  note, instead of giving no track at all.
+
 ## [2.15.1] - 2026-12-01
 
 - Catalogue: the tables fit the side panel (no columns cut off); the 45° curve is no longer marked "to check".
