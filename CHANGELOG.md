@@ -5,6 +5,18 @@ Versions follow [Semantic Versioning](https://semver.org/): MAJOR.MINOR.PATCH.
 - MINOR: new compatible features (e.g. 1.1.0)
 - MAJOR: changes that break tracks or saved data (e.g. 2.0.0)
 
+## [2.17.0] - 2026-12-01
+
+Measured from the designers' files:
+- **Hill** (Jangyy, hump v2): a 200 mm ramp rising 50 mm; two of them make the hill, now 400 mm (was a 600 mm guess).
+- **Wall** (Jangyy, wall v5): 231 mm piece curving up to 85 mm + 146 mm landing from 29 mm = 377 mm (was 400).
+- **Jump** (Jangyy, jump v2): the floor climbs to 45 mm in 175 mm, then a 26 mm lip; the 3D view follows it.
+- **New: rucdoc 2 Lane Modular Ramp Set**: the double-deck ramp (entry 112 + 250 + 250 + 250 + 150 on 4 supports,
+  up to 197 mm in 1130 mm) and its 250 and 150 mm straights are in the catalogue.
+- Models: rucdoc's single-lane straights pack (50–250 mm) listed.
+- Not added: the PROMAX parts (another track system: 127–208 mm wide, 56.5 mm walls) and two solid blocks 114 mm
+  wide that are not track pieces.
+
 ## [2.16.0] - 2026-12-01
 
 - **3 tracks with the pieces you have**: new button in Inventory; it generates 3 different closed tracks using only

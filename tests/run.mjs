@@ -113,6 +113,10 @@ await page.evaluate(() => { st.owned = {}; for (const x of st.parts) if (kitOf(x
 await page.click('[data-act="rnd-stock"]'); await page.waitForTimeout(300);
 const rs = await page.evaluate(() => ({ tab, n: rndRes ? rndRes.length : 0, note: rndNote, err: rndErr, kept: st.settings.rnd.feat.jump, cards: document.querySelectorAll(".cards .card, .cards > *").length }));
 ok(rs.tab === "gen" && rs.n === 3 && !rs.err && /salt|jump/i.test(rs.note) && rs.kept, "Inventory → 3 tracks with the pieces in stock, options the stock can't do are skipped with a note", JSON.stringify(rs));
+await page.evaluate(() => { const s = JSON.parse(JSON.stringify(st)); const h = s.types.find(t => t.id === "HILL"); h.len = 600; h.est = true; h.parts = { hill: 1 }; const w = s.types.find(t => t.id === "WALL"); w.len = 400; w.est = true; s.types = s.types.filter(t => !["RMOD", "S250", "S150"].includes(t.id)); localStorage.setItem(KEY, JSON.stringify(s)); });
+await page.reload(); await page.waitForTimeout(500);
+const pcs = await page.evaluate(() => { const T = typeMap(), e = (t, u) => zAt({ t: T[t], z0: 0, z1: 0 }, u); return { hill: [T.HILL.len, T.HILL.parts.hill, !!T.HILL.est, Math.round(e("HILL", .5))], wall: [T.WALL.len, !!T.WALL.est, Math.round(e("WALL", 231 / 377 - .001))], jump: Math.round(e("J200", .87)), ramp: T.RMOD && [T.RMOD.len, T.RMOD.dz, T.RMOD.parts.rd250], s250: !!T.S250 && T.S250.x }; });
+ok(pcs.hill.join() === "400,2,false,50" && pcs.wall.join() === "377,false,82" && pcs.jump === 45 && pcs.ramp && pcs.ramp.join() === "1130,197,3" && pcs.s250, "pieces measured from the uploaded files: hill 400 (2 × 50 mm ramps), wall 377, jump 45 mm, rucdoc ramp 1130 × 197 and 250/150 straights", JSON.stringify(pcs));
 
 const res = await page.evaluate(() => {
   const out = {};
@@ -160,7 +164,7 @@ const sw = await page.evaluate(() => {
   st.layout = PRESETS.ovale.items(); sel = 5; render(); pick("raise");
   out["raised curve: rainbow ramps around the 180° turn, still closed, 75 mm high"] = AN.exact && AN.maxZ === 75 && st.layout.filter(x => x.t === "RUP").length === 2;
   st.layout = PRESETS.rett.items(); sel = 0; render(); pick("HILL");
-  out["swap for a 600 mm hill on a rectangle: closed again"] = AN.exact && st.layout[0].t === "HILL";
+  out["swap for a 400 mm hill on a rectangle: closed again"] = AN.exact && st.layout[0].t === "HILL";
   return out;
 });
 for (const [k, v] of Object.entries(sw)) ok(v, k);

@@ -219,11 +219,13 @@ Oltre al kit base, il planner conosce questi elementi compatibili con la pista T
 | Curva 45° (originale) | [2 lane 45 degree turn](https://makerworld.com/en/models/116865) – rucdoc | la curva da cui deriva quella del kit di Pat |
 | Salto 200 mm | [Jump](https://makerworld.com/en/models/1373681-2-lane-mini-4wd-track-jump) – Jangyy | ~7 h di stampa |
 | Spirale | [Spiral Track element](https://makerworld.com/en/models/1395843-spiral-track-element-for-2-lane-mini-4wd-track) – Jangyy | misure da verificare |
-| Wall | [Wall Track element](https://makerworld.com/en/models/1418601-wall-track-element-for-2-lane-mini-4wd-track) – Jangyy | misure da verificare |
-| Dosso | 2 LANE MINI 4WD TRACK Ramp/Hill – Jangyy | misure da verificare |
+| Wall | [Wall Track element](https://makerworld.com/en/models/1418601-wall-track-element-for-2-lane-mini-4wd-track) – Jangyy | misurato: 231 + 146 = 377 mm, fino a 85 mm |
+| Dosso | 2 LANE MINI 4WD TRACK Ramp/Hill – Jangyy | misurato: 2 rampe da 200 mm e 50 mm = 400 mm |
 | Rampa rainbow | [Tamiya rainbow track 2 lane](https://makerworld.com/en/models/1336265-tamiya-rainbow-track-2-lane-no-change-lane) – Sunza83 | rampe e supporti |
 | Sella | [Mini 4WD Track Saddle](https://makerworld.com/en/models/734281-mini-4wd-track-saddle) | 4,6 h di stampa |
 | Salita 225 × 45 | [2 lane Ramp 225 mm](https://makerworld.com/en/models/110185) – rucdoc | sta su un piatto 256 |
+| Rampa doppio piano, rettilinei 250/150 | [2 Lane Modular Ramp Set](https://thangs.com/designer/rucdoc/3d-model/2%20Lane%20Modular%20Ramp%20Set-1278432) – rucdoc | misurata: fino a 197 mm in 1130 mm |
+| Rettilinei 1 corsia 50–250 | Mini4wd Single Lane Straight track pack – rucdoc | due affiancati = rettilineo a 2 corsie |
 | Rettilineo modulare 240 | [Modular Mini4wd 240mm track set](https://makerworld.com/en/models/248350-modular-mini4wd-240mm-track-set-1) – rucdoc | per stampanti piccole |
 | *(riferimento)* Approccio curva sopraelevata 20° | [Tamiya Mini4wd 20º bank approach](https://makerworld.com/en/models/2987021-tamiya-mini4wd-20o-bank-approach-japan-cup) – sako83 | dima per i freni, non si aggancia alla pista; da qui i 20° della nostra curva sopraelevata |
 | *(riferimento)* Pista modulare ed espandibile | [Mini 4WD Modular and Expandable Track](https://makerworld.com/en/models/3304297-mini-4wd-modular-and-expandable-track) – Agreed | sistema a sé (moduli a corsia singola, 3–4 corsie): compatibilità col kit non dichiarata |
