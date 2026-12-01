@@ -52,8 +52,8 @@ console.log("Layout solver");
 vm.runInThisContext(fs.readFileSync(path.join(root, "app", "trace.js"), "utf8"));
 {
   const Tr = globalThis.M4Trace;
-  const types = { S200: { kind: "straight", len: 200 }, S215: { kind: "straight", len: 215 }, S100: { kind: "straight", len: 100 }, C45: { kind: "curve", ang: 45, r: 480 }, RUP: { kind: "straight", len: 250, dz: 75 }, LC: { kind: "lane", len: 830 } };
-  const cat = { straights: [{ id: "S200", len: 200 }, { id: "S215", len: 215 }, { id: "S100", len: 100 }], curve: { id: "C45", ang: 45, r: 480 }, ramps: [{ id: "RUP", len: 250, dz: 75 }], lookup: id => types[id] };
+  const types = { S200: { kind: "straight", len: 200 }, S215: { kind: "straight", len: 215 }, S100: { kind: "straight", len: 100 }, C45: { kind: "curve", ang: 45, r: 198 }, RUP: { kind: "straight", len: 250, dz: 75 }, LC: { kind: "lane", len: 830 } };
+  const cat = { straights: [{ id: "S200", len: 200 }, { id: "S215", len: 215 }, { id: "S100", len: 100 }], curve: { id: "C45", ang: 45, r: 198 }, ramps: [{ id: "RUP", len: 250, dz: 75 }], lookup: id => types[id] };
   const O = { x: 0, y: 0, h: 0, z: 0 }, R4 = Array(4).fill({ t: "C45", d: "R" });
   const half = Tr.run({ ...O }, [{ t: "S200" }, { t: "S215" }, { t: "S215" }, { t: "S200" }, ...R4], cat);
   const c1 = Tr.close(half, O, cat)[0];
@@ -62,11 +62,13 @@ vm.runInThisContext(fs.readFileSync(path.join(root, "app", "trace.js"), "utf8"))
   ok(c2 && c2.custom === 1 && c2.items[0].gen && Math.abs(c2.items[0].gen.L - 137) < 0.1, "a 137 mm gap becomes a made-to-measure straight");
   const c3 = Tr.close({ x: -250, y: 0, h: 0, z: 75 }, O, cat)[0];
   ok(c3 && c3.items.some(i => i.t === "RUP" && i.v === -1), "height difference closed with a down ramp");
-  const ov = [{ t: "S200" }, { t: "S215" }, { t: "S215" }, { t: "S200" }, ...R4, { t: "S200" }, { t: "S215" }, { t: "S215" }, { t: "S200" }, ...R4];
+  // sketch of the kit oval with Pat's v1.2 curves (22.5°, R486): the planner's default curve
+  types.C22 = { kind: "curve", ang: 22.5, r: 486 }; const cat22 = { ...cat, curve: { id: "C22", ang: 22.5, r: 486 } }, R8 = Array(8).fill({ t: "C22", d: "R" });
+  const ov = [{ t: "S200" }, { t: "S215" }, { t: "S215" }, { t: "S200" }, ...R8, { t: "S200" }, { t: "S215" }, { t: "S215" }, { t: "S200" }, ...R8];
   let p = { x: 300, y: 500, h: 0, z: 0 }; const pts = [];
-  for (const it of ov) { const pc = Tr.pieceOf(it, cat); for (let k = 0; k < 10; k++) { const q = Tr.step(p, { ...pc, ang: (pc.ang || 0) * k / 10, len: (pc.len || 0) * k / 10 }); pts.push({ x: q.x + Math.sin(pts.length) * 6, y: q.y }); } p = Tr.step(p, pc); }
-  const fit = Tr.fitPath(pts, cat, { lc: { id: "LC", len: 830 } });
-  ok(!fit.err && !fit.open && fit.dev < 25 && fit.items.filter(i => i.t === "C45").length === 8 && fit.lc, "sketch of the kit oval rebuilt: closed, 8 curves, lane change", JSON.stringify({ n: fit.items && fit.items.length, dev: fit.dev, open: fit.open }));
+  for (const it of ov) { const pc = Tr.pieceOf(it, cat22); for (let k = 0; k < 10; k++) { const q = Tr.step(p, { ...pc, ang: (pc.ang || 0) * k / 10, len: (pc.len || 0) * k / 10 }); pts.push({ x: q.x + Math.sin(pts.length) * 6, y: q.y }); } p = Tr.step(p, pc); }
+  const fit = Tr.fitPath(pts, cat22, { lc: { id: "LC", len: 830 } });
+  ok(!fit.err && !fit.open && fit.dev < 25 && fit.items.filter(i => i.t === "C22").length === 16 && fit.lc, "sketch of the kit oval rebuilt: closed, 16 curves of 22.5°, lane change", JSON.stringify({ n: fit.items && fit.items.length, c22: fit.items && fit.items.filter(i => i.t === "C22").length, lc: !!fit.lc, dev: fit.dev, open: fit.open }));
   const W = 400, H = 260, px = new Uint8ClampedArray(W * H * 4).fill(255);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const r = Math.hypot((x - 200) / 150, (y - 130) / 90); if (r > 0.8 && r < 1) for (let c = 0; c < 3; c++) px[4 * (y * W + x) + c] = 30; }
   const im = Tr.traceImage(px, W, H);
@@ -138,7 +140,7 @@ const cl = await page.evaluate(() => {
 for (const [k, v] of Object.entries(cl)) ok(v, k);
 const big = await page.evaluate(() => { const pts = []; for (let i = 0; i < 200; i++) { const t = i / 200 * 2 * Math.PI; pts.push({ x: 6000 * Math.cos(t), y: 2500 * Math.sin(t) }); }
   const b = M4Trace.fitBestScale(pts, solverCat(true), { allowCustom: true, tol: 1 }); return { k: b.k, n: b.res.items.length, faithful: b.faithful }; });
-ok(big.k < 0.5 && big.n <= 24 && big.faithful, "oval drawn zoomed out (12 m): shrunk to the smallest faithful track", JSON.stringify(big));
+ok(big.k < 0.5 && big.n <= 30 && big.faithful, "oval drawn zoomed out (12 m): shrunk to the smallest faithful track", JSON.stringify(big));
 const sw = await page.evaluate(() => {
   const out = {}, pick = id => { render(); const k = window._swap.findIndex(o => o.id === id || o.kind === id); doSwap(window._swap[k]); };
   st.layout = PRESETS.ovale.items(); sel = 0; tab = "sum"; render(); pick("LC");
@@ -206,8 +208,9 @@ ok(await page.evaluate(() => tab === "ws" && wsRes.ok), "Make STL opens the Work
 ok(!ws.err && ws.label === "straight 200mm", "Workshop: the engine starts in the browser and builds the straight", JSON.stringify(ws));
 
 // auto re-close after an edit, keeping the drawn shape
-const ac = await page.evaluate(() => {
-  const pts = []; for (let i = 0; i < 200; i++) { const t = i / 200 * 2 * Math.PI; pts.push({ x: Math.sin(t) * 800, y: Math.sin(2 * t) * 350 + Math.cos(t) * 150 }); }
+const ac = await page.evaluate(() => { st.settings.curve = "C22"; // drawn tracks: built with the v1.2 curves, as for a new user
+
+  const pts = []; for (let i = 0; i < 200; i++) { const t = i / 200 * 2 * Math.PI; pts.push({ x: Math.sin(t) * 1000, y: Math.sin(2 * t) * 450 }); }
   st.settings.fitLC = false; st.settings.autoClose = 1; runFit(pts, "draw", { autoScale: true });
   const n0 = st.layout.length, ex0 = AN.exact;
   const k = st.layout.findIndex((x, i) => i > st.layout.length / 2 && x.t === "S200"); sel = k; render(); addPiece("LC");
@@ -219,20 +222,22 @@ const ac = await page.evaluate(() => {
   const sw = { exact: AN.exact, cross: crossings(geom()) };
   sel = 3; render(); document.querySelector("#del").click();
   const de = { exact: AN.exact, lc: st.layout.filter(x => x.t === "LC").length, cross: crossings(geom()) };
-  st.layout.splice(5, 1); save(); render(); const open = !AN.exact, btn = document.querySelector("#closebtn").classList.contains("on");
+  const rm5 = st.layout[5].t + "/" + (typeMap()[st.layout[5].t] || {}).dz; st.layout.splice(5, 1); save(); render(); const open = !AN.exact, btn = document.querySelector("#closebtn").classList.contains("on");
   document.querySelector("#closebtn").click();
   const closed = AN.exact; sel = null; tab = "ws"; render();
-  return { n0, ex0, ins, un, opts, sw, de, open, btn, closed };
+  const msg = (document.querySelector(".toast") || document.querySelector("#toast") || {}).textContent;
+  return { n0, ex0, ins, un, opts, sw, de, open, btn, closed, rm5, msg };
 });
 ok(ac.ex0 && ac.ins.exact && ac.ins.lc === 1 && ac.ins.cross === 0, "drawn track + lane change inserted: closes again by itself, bridge kept", JSON.stringify(ac.ins));
 ok(ac.un.n === ac.n0 && ac.un.lc === 0, "one Undo goes back to before the edit", JSON.stringify(ac.un));
 ok(ac.opts.includes("gen") && ac.sw.exact && ac.sw.cross === 0, "bridge ramp swapped for a gentler one: still closed and bridged", JSON.stringify(ac.sw));
 ok(ac.de.exact && ac.de.lc === 1 && ac.de.cross === 0, "piece deleted from a drawn track: closed again, lane change kept", JSON.stringify(ac.de));
-ok(ac.open && ac.btn && ac.closed, "Close button: lit when the track is open, closes it", JSON.stringify({ open: ac.open, btn: ac.btn, closed: ac.closed }));
+ok(ac.open && ac.btn && ac.closed, "Close button: lit when the track is open, closes it", JSON.stringify({ open: ac.open, btn: ac.btn, closed: ac.closed, rm5: ac.rm5, msg: ac.msg }));
 
 // supports never stand on the track that passes under a bridge
-const sup = await page.evaluate(() => {
-  const pts = []; for (let i = 0; i < 200; i++) { const t = i / 200 * 2 * Math.PI; pts.push({ x: Math.sin(t) * 800, y: Math.sin(2 * t) * 350 + Math.cos(t) * 150 }); }
+const sup = await page.evaluate(() => { st.settings.curve = "C22"; // drawn tracks: built with the v1.2 curves, as for a new user
+
+  const pts = []; for (let i = 0; i < 200; i++) { const t = i / 200 * 2 * Math.PI; pts.push({ x: Math.sin(t) * 1000, y: Math.sin(2 * t) * 450 }); }
   st.settings.fitLC = false; runFit(pts, "draw", { autoScale: true });
   const g = geom(), W = st.settings.width, sl = supportList(g, true); let worst = Infinity;
   for (const s of sl) for (const e of g.els) { const k = 40; for (let i = 0; i <= k; i++) { const u = i / k, z = zAt(e, u); if (z > s.z - 30) continue;
@@ -277,7 +282,7 @@ const sh = await page.evaluate(async () => {
 ok(sh.code === "z" && sh.got && sh.name === "Condiviso" && sh.kept && sh.hash === "", "share link: the track travels in the address (compressed); opening it keeps the previous track in My tracks", JSON.stringify(sh));
 const pr = await page.evaluate(() => { const h = sheetHTML(), sv = exportSVG(); return { plan: /<svg[^>]*width="100%"/.test(h), grid: /stroke="#ccd"/.test(h), order: /Ordine di montaggio|Building order/.test(h), parts: /Da stampare|To print/.test(h), nums: (h.match(/<circle /g) || []).length, pattern: /url\(#gp\)/.test(sv) || /url\(#gp\)/.test(h), n: st.layout.length }; });
 ok(pr.plan && pr.grid && pr.order && pr.parts && pr.nums === pr.n && !pr.pattern, "print sheet: plan to scale with grid and numbered pieces, building order, parts list", JSON.stringify(pr));
-const co = await page.evaluate(() => {
+const co = await page.evaluate(() => { st.settings.curve = "C45";
   tab = "file"; render(); document.querySelector("[data-preset]").click();
   tab = "bom"; render(); document.querySelector('[data-col-all="w"]').click();
   const k = st.layout.findIndex(x => x.t === "C45"); sel = k; tab = "sum"; render();
@@ -292,8 +297,8 @@ const co = await page.evaluate(() => {
 ok(co.red >= 2 && co.white && co.body && co.kept === "w" && co.table && co.snapCols === "rw", "colours: whole track, all pieces of a kind, kept on swaps, parts split by colour, saved with the track", JSON.stringify(co));
 const th = await page.evaluate(() => { st.name = "Con anteprima"; libSave(); tab = "file"; render(); const t = libGet().find(x => x.name === "Con anteprima"); const s = document.querySelector("#libsort"); s.value = "len"; s.dispatchEvent(new Event("change", { bubbles: true })); return { thumb: !!(t.thumb && t.thumb.d && t.thumb.len > 1000), svg: document.querySelectorAll("svg.thumb path").length >= 2, sort: LIBSORT }; });
 ok(th.thumb && th.svg && th.sort === "len", "My tracks: preview with length and size, sort by length", JSON.stringify(th));
-const bk = await page.evaluate(() => { tab = "file"; render(); document.querySelector("[data-preset]").click(); const j0 = AN.joints; const k = st.layout.findIndex(x => x.t === "C45"); sel = k; tab = "sum"; render(); const o = window._swap.find(o => o.kind === "bank"); doSwap(o); const r = { joints: AN.joints - j0, has: !!o, exact: AN.exact, banks: st.layout.filter(x => x.t === "BANK").length, spec: JSON.stringify(specOf(typeMap().BANK)), feat: !!document.querySelector('#cv g[data-i] path.feat') }; sel = st.layout.findIndex(x => x.t === "BANK"); render(); r.back = window._swap.some(o => o.kind === "unbank"); r.note = /4 parti|4 parts/.test(document.querySelector("#pane").innerText); sel = null; tab = "ws"; render(); return r; });
-ok(bk.has && bk.exact && bk.banks === 1 && bk.spec === '{"type":"bank","ang":90,"R":480,"b":20}' && bk.feat && bk.back && bk.note && bk.joints === 2, "banked curve: two 45° become one banked 90° printed in 4 parts (clips counted), still closed, can go back", JSON.stringify(bk));
+const bk = await page.evaluate(() => { st.settings.curve = "C45"; tab = "file"; render(); document.querySelector("[data-preset]").click(); const j0 = AN.joints; const k = st.layout.findIndex(x => x.t === "C45"); sel = k; tab = "sum"; render(); const o = window._swap.find(o => o.kind === "bank"); doSwap(o); const r = { joints: AN.joints - j0, has: !!o, exact: AN.exact, banks: st.layout.filter(x => x.t === "BANK").length, spec: JSON.stringify(specOf(typeMap().BANK)), feat: !!document.querySelector('#cv g[data-i] path.feat') }; sel = st.layout.findIndex(x => x.t === "BANK"); render(); r.back = window._swap.some(o => o.kind === "unbank"); r.note = /4 parti|4 parts/.test(document.querySelector("#pane").innerText); sel = null; tab = "ws"; render(); return r; });
+ok(bk.has && bk.exact && bk.banks === 1 && bk.spec === '{"type":"bank","ang":90,"R":198,"b":20}' && bk.feat && bk.back && bk.note && bk.joints === 2, "banked curve: two 45° become one banked 90° printed in 4 parts (clips counted), still closed, can go back", JSON.stringify(bk));
 
 const en = await page.evaluate(() => ({ lang: document.documentElement.lang, tab: document.querySelector('[data-tab="inv"]').textContent }));
 ok(en.lang === "en" && en.tab === "Inventory", "starts in English", JSON.stringify(en));

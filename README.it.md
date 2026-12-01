@@ -198,7 +198,7 @@ sponde da 50 mm, raccordi, asole e **alette di aggancio Tamiya**): il rettilineo
 (250,3 × 200 × 52,5 mm, 178,9 cm³). I pezzi nuovi si collegano a quelli del kit con le stesse clip.
 
 - **Piatto della stampante**: scegli il tuo (Bambu Lab, Prusa, Creality…). Se un pezzo non entra viene ruotato
-  o **diviso in parti uguali**, ognuna con le sue alette (es. una curva 45° R480 diventa 2 × 22,5°).
+  o **diviso in parti uguali**, ognuna con le sue alette (es. una curva 90° R486 diventa 4 × 22,5°).
 - **Profilo della pista**: corsia, pareti, pavimento, sponde, raccordi, alette, asole e nervature sono modificabili.
 - **Aggiungi alla barra pezzi**: il pezzo creato entra nel planner (gruppo *Miei*) e si usa nei circuiti.
 - **Scarica ZIP del circuito**: tutti i pezzi del circuito aperto, con la quantità nel nome del file,
@@ -239,8 +239,9 @@ Tutte le misure sono modificabili: larghezza pista, raggio delle curve, lunghezz
 dislivello delle rampe, quantità nel kit e ore di stampa per pezzo. Puoi aggiungere **pezzi personalizzati**
 (rettilinei o curve di qualsiasi angolo e raggio) che compaiono nella barra come gruppo *Miei*.
 
-> Il raggio delle curve (480 mm in asse) e la lunghezza del cambio corsia (830 mm) sono stimati dall'ovale
-> Tamiya 216 × 120 cm. Misurali sui tuoi pezzi e correggili qui: tutti i calcoli si aggiornano.
+> I raggi delle curve in asse sono misurati dagli STL di Pat: 486 mm per la curva v1.2 da 22,5°, 198 mm per la
+> curva v1.0 da 45°. La lunghezza del cambio corsia (830 mm) è ancora una stima: misurala sui tuoi pezzi e
+> correggila qui, tutti i calcoli si aggiornano.
 
 ### Circuiti
 

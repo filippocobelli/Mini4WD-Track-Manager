@@ -201,7 +201,7 @@ The starting profile is measured on the set's 200 mm straight (115 mm lanes, 2.5
 (250.3 × 200 × 52.5 mm, 178.9 cm³). New pieces join the kit with the same clips.
 
 - **Printer bed**: pick yours (Bambu Lab, Prusa, Creality…). If a piece doesn't fit it is rotated
-  or **split into equal parts**, each with its own tabs (e.g. a 45° R480 curve becomes 2 × 22.5°).
+  or **split into equal parts**, each with its own tabs (e.g. a 90° R486 curve becomes 4 × 22.5°).
 - **Track profile**: lane, walls, floor, wall height, fillets, tabs, slots and ribs can all be changed.
 - **Add to the piece bar**: the new piece goes into the planner (*Mine* group) and can be used in tracks.
 - **Download the track ZIP**: every piece of the open track, with the quantity in the file name,
@@ -242,8 +242,9 @@ Every size can be changed: track width, curve radius, lane change length, ramp r
 quantity in the kit and print hours per piece. You can add **custom pieces**
 (straights or curves of any angle and radius) that show up in the bar as the *Mine* group.
 
-> The curve radius (480 mm on the centre line) and the lane change length (830 mm) are estimated from the
-> 216 × 120 cm Tamiya oval. Measure your pieces and fix them here: every calculation updates.
+> Curve radii on the centre line are measured from Pat's STLs: 486 mm for the v1.2 22.5° curve, 198 mm for the
+> v1.0 45° curve. The lane change length (830 mm) is still an estimate: measure your pieces and fix it here, every
+> calculation updates.
 
 ### Tracks
 

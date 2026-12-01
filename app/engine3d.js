@@ -35,13 +35,13 @@
   // Elements the engine can build, with their parameters (defaults and limits for the UI)
   const TYPES = {
     straight: typ("Rettilineo", "Straight", { L: prm(200, 20, 1000, "Lunghezza (mm)", "Length (mm)") }),
-    curve: typ("Curva", "Curve", { ang: prm(45, 5, 180, "Angolo (°)", "Angle (°)"), R: prm(480, 150, 2000, "Raggio in asse (mm)", "Centre-line radius (mm)") }),
+    curve: typ("Curva", "Curve", { ang: prm(22.5, 5, 180, "Angolo (°)", "Angle (°)"), R: prm(486, 150, 2000, "Raggio in asse (mm)", "Centre-line radius (mm)") }),
     ramp: typ("Rampa", "Ramp", { L: prm(250, 80, 1000, "Lunghezza (mm)", "Length (mm)"), h: prm(75, 5, 200, "Dislivello (mm)", "Rise (mm)") }),
     hill: typ("Dosso", "Hill", { L: prm(400, 100, 1200, "Lunghezza (mm)", "Length (mm)"), h: prm(40, 5, 150, "Altezza (mm)", "Height (mm)") }),
     jump: typ("Salto", "Jump", { L: prm(200, 100, 600, "Lunghezza pezzo (mm)", "Piece length (mm)"), jl: prm(90, 30, 400, "Lunghezza rampa (mm)", "Ramp length (mm)"), jh: prm(18, 3, 45, "Altezza salto (mm)", "Jump height (mm)") }),
     saddle: typ("Sella", "Saddle", { L: prm(200, 60, 600, "Lunghezza pezzo (mm)", "Piece length (mm)"), sl: prm(80, 20, 300, "Lunghezza sella (mm)", "Saddle length (mm)"), sh: prm(12, 2, 40, "Altezza sella (mm)", "Saddle height (mm)") }),
     washboard: typ("Washboard", "Washboard", { L: prm(200, 60, 600, "Lunghezza pezzo (mm)", "Piece length (mm)"), n: prm(6, 1, 30, "Numero di dossi", "Number of bumps"), wh: prm(5, 1, 20, "Altezza dossi (mm)", "Bump height (mm)") }),
-    bank: typ("Curva sopraelevata", "Banked curve", { ang: prm(90, 30, 180, "Angolo (°)", "Angle (°)"), R: prm(480, 300, 2000, "Raggio in asse (mm)", "Centre-line radius (mm)"), b: prm(20, 3, 30, "Inclinazione (°)", "Bank (°)") }),
+    bank: typ("Curva sopraelevata", "Banked curve", { ang: prm(90, 30, 180, "Angolo (°)", "Angle (°)"), R: prm(486, 150, 2000, "Raggio in asse (mm)", "Centre-line radius (mm)"), b: prm(20, 3, 30, "Inclinazione (°)", "Bank (°)") }),
     wave: typ("Onda", "Wave", { L: prm(240, 120, 600, "Lunghezza pezzo (mm)", "Piece length (mm)"), A: prm(12, 3, 40, "Ampiezza (mm)", "Amplitude (mm)"), n: prm(1, 1, 4, "Onde", "Waves") }),
     support: typ("Supporto rialzo", "Raised support", { hs: prm(75, 10, 250, "Altezza sotto il pavimento (mm)", "Height under the floor (mm)"), d: prm(20, 10, 60, "Profondità (mm)", "Depth (mm)") })
   };

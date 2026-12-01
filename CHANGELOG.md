@@ -5,6 +5,17 @@ Versions follow [Semantic Versioning](https://semver.org/): MAJOR.MINOR.PATCH.
 - MINOR: new compatible features (e.g. 1.1.0)
 - MAJOR: changes that break tracks or saved data (e.g. 2.0.0)
 
+## [2.14.0] - 2026-12-01
+
+- **v1.0 45° curve measured from Pat's STL**: centre-line radius **198 mm** (it was a 480 mm estimate). The kit oval
+  with 45° curves is now 63 cm wide, as printed; the spiral and the banked curve for 45° curves follow. Existing
+  tracks with 45° curves are recalculated. Print time of the 45° curve fixed (3.5 h each).
+- Drawings with a crossing: if the smallest faithful size leaves no room for ramps of 25% at most, the drawing is
+  tried a little bigger.
+- Re-closing after an edit: if a bridge ramp was removed the bridge ramps are flattened, the track closed and the
+  bridge rebuilt; a bigger straights-only fix is used when following the drawing doesn't work; after a bridge moves
+  the start, the drawing starts there too (re-closing along it works again). Fixed a crash re-closing after an insert.
+
 ## [2.13.0] - 2026-11-30
 
 - **Pat's v1.2 curves**: the 22.5° curve at Tamiya size (centre-line radius 486 mm, 237.5 mm wide, measured from the

@@ -276,7 +276,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 var(--mono)}
 "use strict";
 let LANG=(()=>{try{return localStorage.getItem("m4wd-lang")||"en";}catch(e){return "en";}})();
 const L=(it,en)=>LANG==="it"?it:en;
-const APP_VERSION="2.13.0";
+const APP_VERSION="2.14.0";
 const $=s=>document.querySelector(s);
 const DEG=Math.PI/180, KEY="m4wd-planner-v1";
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -316,7 +316,7 @@ function defaultParts(){return [
   {id:"s215",name:"Rettilineo 215 mm",kit:2,h:2.45},
   {id:"s100",name:"Rettilineo 100 mm",kit:2,h:1.15},
   {id:"c22",name:"Curva 22,5° (v1.2)",kit:0,h:4.2},
-  {id:"c45",name:"Curva 45° (v1.0)",kit:8,h:0.44},
+  {id:"c45",name:"Curva 45° (v1.0)",kit:8,h:3.5},
   {id:"rampA",name:"Flyover Ramp A",kit:2,h:4.2,est:true,sup:true},
   {id:"rampB",name:"Flyover Ramp B",kit:2,h:4.2,est:true},
   {id:"lcA",name:"Lane Change A",kit:1,h:4.2,est:true},
@@ -326,7 +326,7 @@ function defaultParts(){return [
   {id:"jump",name:"Jump 200 mm",kit:0,h:7},
   {id:"saddle",name:"Sella (Track Saddle)",kit:0,h:4.6},
   {id:"wave",name:"Onda 240 mm (Officina)",kit:0,h:3,est:true},
-  {id:"bank",name:"Curva sopraelevata 90° R480 20° – set di 4 parti (Officina)",kit:0,h:14,est:true},
+  {id:"bank",name:"Curva sopraelevata 90° R198 20° – set di 4 parti (Officina)",kit:0,h:14,est:true},
   {id:"bank22",name:"Curva sopraelevata 90° R486 20° – set di 4 parti (Officina)",kit:0,h:14,est:true},
   {id:"slope",name:"Salita 225 × 45 mm",kit:0,h:4,est:true},
   {id:"rbRamp",name:"Rampa rainbow",kit:0,h:3,est:true},
@@ -342,14 +342,14 @@ function defaultTypes(){return [
   {id:"S215",label:"215",name:"Rettilineo 215",kind:"straight",len:215,parts:{s215:1},segs:1,m:"base"},
   {id:"S100",label:"100",name:"Rettilineo 100",kind:"straight",len:100,parts:{s100:1},segs:1,m:"base"},
   {id:"C22",label:"22,5°",name:"Curva 22,5° (v1.2)",kind:"curve",ang:22.5,r:486,parts:{c22:1},segs:1,m:"base"},
-  {id:"C45",label:"45°",name:"Curva 45° (v1.0)",kind:"curve",ang:45,r:480,parts:{c45:1},segs:1,est:true,m:"base"},
+  {id:"C45",label:"45°",name:"Curva 45° (v1.0)",kind:"curve",ang:45,r:198,parts:{c45:1},segs:1,m:"base"},
   {id:"LC",label:"Cambio",name:"Cambio corsia (rampe + ponte)",kind:"lane",len:830,parts:{rampA:2,rampB:2,lcA:1,lcB:1,lcTopA:1,lcTopB:1},segs:6,est:true,m:"base"},
   {id:"J200",label:"Salto",name:"Jump 200",kind:"straight",len:200,prof:"jump",parts:{jump:1},segs:1,x:true,m:"jump"},
   {id:"SAD",label:"Sella",name:"Rettilineo 200 + sella",kind:"straight",len:200,prof:"saddle",parts:{s200:1,saddle:1},segs:1,x:true,m:"saddle"},
   {id:"HILL",label:"Dosso",name:"Ramp/Hill",kind:"straight",len:600,prof:"hill",parts:{hill:1},segs:2,est:true,x:true,m:"hill"},
   {id:"RUP",label:"Rampa",name:"Rampa rainbow",kind:"straight",len:250,dz:75,prof:"ramp",parts:{rbRamp:1},segs:1,est:true,x:true,m:"rainbow"},
-  {id:"SPI",label:"Spirale",name:"Spirale 360°",kind:"curve",ang:360,r:480,dz:120,parts:{spiral:1},segs:8,est:true,x:true,m:"spiral"},
-  {id:"BANK",label:"Bank",name:"Curva sopraelevata 90° (bank, curve 45° v1.0)",kind:"curve",ang:90,r:480,prof:"bank",bk:20,parts:{bank:1},segs:4,est:true,x:true},
+  {id:"SPI",label:"Spirale",name:"Spirale 360°",kind:"curve",ang:360,r:198,dz:120,parts:{spiral:1},segs:8,est:true,x:true,m:"spiral"},
+  {id:"BANK",label:"Bank",name:"Curva sopraelevata 90° (bank, curve 45° v1.0)",kind:"curve",ang:90,r:198,prof:"bank",bk:20,parts:{bank:1},segs:4,est:true,x:true},
   {id:"BANK22",label:"Bank",name:"Curva sopraelevata 90° (bank, curve 22,5° v1.2)",kind:"curve",ang:90,r:486,prof:"bank",bk:20,parts:{bank22:1},segs:4,est:true,x:true},
   {id:"WAVE",label:"Onda",name:"Onda (chicane)",kind:"straight",len:240,prof:"wave",wa:12,wn:1,parts:{wave:1},segs:1,est:true,x:true},
   {id:"SLP",label:"Salita",name:"Salita 225 (rucdoc)",kind:"straight",len:225,dz:45,prof:"ramp",parts:{slope:1},segs:1,est:true,x:true,m:"slope"},
@@ -390,7 +390,7 @@ function carryColors(g){
 function migrate(s){
   const d=defaults();
   for(const p of d.parts)if(!s.parts.find(x=>x.id===p.id))s.parts.push(p);
-  for(const t of d.types){const e=s.types.find(x=>x.id===t.id);if(!e)s.types.push(t);else{e.m=t.m;if(t.x)e.x=true;if(t.prof==="bank"){e.segs=t.segs;e.bk=t.bk;}}}
+  for(const t of d.types){const e=s.types.find(x=>x.id===t.id);if(!e)s.types.push(t);else{e.m=t.m;if(t.x)e.x=true;if(t.prof==="bank"){e.segs=t.segs;e.bk=t.bk;}if(["C45","SPI","BANK"].includes(t.id))e.r=t.r;/* v1.0 45° radius measured from the STL (was a guess) */}}
   {const bp=s.parts.find(x=>x.id==="bank"),dp=d.parts.find(x=>x.id==="bank");if(bp&&dp)bp.name=dp.name;}
   for(const dp of d.parts)if(dp.sup){const x=s.parts.find(q=>q.id===dp.id);if(x)x.sup=true;}
   if(!Array.isArray(s.colors))s.colors=defaultColors();
@@ -759,7 +759,7 @@ const isCurveIt=it=>{const t=typeMap()[it&&it.t];return!!t&&t.kind==="curve"&&t.
 function curveRun(i){let a=i,b=i;while(a>0&&isCurveIt(st.layout[a-1]))a--;while(b<st.layout.length-1&&isCurveIt(st.layout[b+1]))b++;
   const pre=st.layout[a-1],post=st.layout[b+1],T=typeMap(),rp=it=>it&&T[it.t]&&T[it.t].dz&&T[it.t].kind==="straight";
   return{a,b,raised:rp(pre)&&rp(post)&&(pre.v||1)>0&&(post.v||1)<0};}
-// two plain 45° R480 curves turning the same way, the selected one included: they can become one banked 90°
+// plain curves of the same radius turning the same way, the selected one included: they can become one banked 90°
 function bankPair(i){const T=typeMap(),t0=T[st.layout[i]&&st.layout[i].t];if(!t0||t0.kind!=="curve"||t0.prof)return null;
   const bk=st.types.find(t=>t.prof==="bank"&&t.r===t0.r&&t.ang===90),k=Math.round(90/t0.ang);if(!bk||Math.abs(k*t0.ang-90)>1e-6)return null;
   const ok=j=>{const x=st.layout[j],t=x&&T[x.t];return t&&t.id===t0.id&&(x.d||"R")===(st.layout[i].d||"R");};
@@ -847,16 +847,25 @@ function refitShape(lay,keep){
 // With record=false the result replaces the current state without a new Undo step (used right after an edit,
 // so one Undo goes back to before the edit).
 function closeAgain(keep,record){
+  // heights no longer match (a bridge ramp removed or flipped): flatten the bridge ramps to straights of the
+  // same length, close the flat track, then build the bridges again
+  {const a0=analyse(geom()),T=typeMap();
+    if(Math.abs(a0.dzEnd)>=1&&st.layout.some(x=>T[x.t]&&T[x.t].dz&&T[x.t].gen)){
+      const stock={200:"S200",215:"S215",100:"S100"};
+      st.layout=st.layout.map(x=>{const t=T[x.t];if(!(t&&t.dz&&t.gen))return x;const L0=Math.round(t.len*10)/10;return stock[L0]&&T[stock[L0]]?{t:stock[L0],...(x.c?{c:x.c}:{})}:{t:ensureGenType({type:"straight",L:L0}),...(x.c?{c:x.c}:{})};});
+    }}
   const g=geom(),locked=new Set(g.els.filter(e=>isSpecial(e.t)).map(e=>e.i));
   if(keep)for(const i of keep)locked.add(i);
   const apply=fn=>{if(record)commit(fn);else{fn();save();render();}};
   const reps=repairLayout(st.layout.map(x=>({...x})),locked);
-  if(reps.length&&reps[0].n&&(!st.sketch||reps[0].n<=4)){
-    apply(()=>{st.layout=toLayout(reps[0].lay);});
+  // small fix first; on a drawn track a big one only if rebuilding along the drawing doesn't work
+  const rf=reps.length&&reps[0].n&&(!st.sketch||reps[0].n<=4)?null:refitShape(st.layout,keep?new Set(keep):null);
+  if(!rf&&reps.length&&reps[0].n){
+    apply(()=>{st.layout=toLayout(reps[0].lay);if(st.settings.autoBridge&&crossings(geom()))bridgeLoop();});
     LASTREP={key:JSON.stringify(st.layout),text:repairText(reps[0]),alts:reps.slice(1).filter(r=>r.n<=reps[0].n+6&&(!r.added.some(x=>x.gen)||reps[0].added.some(x=>x.gen))).map(r=>({lay:r.lay,text:repairText(r)}))};
     return L(`Pista richiusa: ${repairText(reps[0])}.`,`Track closed again: ${repairText(reps[0])}.`);
   }
-  const r=refitShape(st.layout,keep);
+  const r=rf;
   if(!r)return null;
   apply(()=>{st.layout=toLayout(r.items);});
   LASTREP=null;let br=null;if(st.settings.autoBridge&&crossings(geom())){br=autoBridgeNow();save();render();}
@@ -1289,7 +1298,7 @@ function paneCat(){
     h+=`<td class="n">${t.dz?`<input type="number" id="t-${t.id}-dz" aria-label="${L("Dislivello","Rise")} ${esc(tn(t))}" data-type="${t.id}" data-k="dz" value="${t.dz}">`:"–"}</td>`;
     h+=`<td class="n">${t.custom?`<button class="ab danger" data-deltype="${t.id}" aria-label="${L("Rimuovi","Remove")} ${esc(tn(t))}">✕</button>`:""}</td></tr>`;
   }
-  h+=`</tbody></table></div><p class="note" style="margin-top:8px">${L("Raggio misurato sull'asse della pista. Curva (480) e cambio corsia (830) sono stimati dall'ovale Tamiya 216 × 120 cm: misurali sui tuoi pezzi e correggili qui.","Radius measured on the track centre line. Curve (480) and lane change (830) are estimated from the 216 × 120 cm Tamiya oval: measure your pieces and fix them here.")}</p></div>`;
+  h+=`</tbody></table></div><p class="note" style="margin-top:8px">${L("Raggio misurato sull'asse della pista. Curve 22,5° v1.2 (486) e 45° v1.0 (198) misurate dagli STL di Pat; il cambio corsia (830) è ancora una stima: misuralo sui tuoi pezzi e correggilo qui.","Radius measured on the track centre line. 22.5° v1.2 (486) and 45° v1.0 (198) curves measured from Pat's STLs; the lane change (830) is still an estimate: measure your pieces and fix it here.")}</p></div>`;
   h+=`<div><h2>${L("Parti stampate","Printed parts")}</h2><div class="tw"><table><thead><tr><th>${L("Parte","Part")}</th><th class="n">${L("Nel kit","In kit")}</th><th class="n">${L("Ore/pz","Hours/pc")}</th></tr></thead><tbody>`;
   for(const p of st.parts)h+=`<tr><td>${esc(pn(p))}</td><td class="n"><input type="number" min="0" id="p-${p.id}-kit" aria-label="${L("Quantità nel kit","Quantity in kit")}" data-part="${p.id}" data-k="kit" value="${p.kit}"></td><td class="n"><input type="number" min="0" step="0.05" id="p-${p.id}-h" aria-label="${L("Ore per pezzo","Hours per piece")}" data-part="${p.id}" data-k="h" value="${p.h}"></td></tr>`;
   h+=`</tbody></table></div></div>`;
@@ -1750,12 +1759,26 @@ function setDraw(on){
 // opt.autoScale: the sketch is first enlarged so its bends suit the kit curves (a few scales are tried,
 // the one that follows the drawing best wins); the picture under it is scaled the same way.
 const scaleAbout=(pts,o,k)=>pts.map(p=>({x:o.x+(p.x-o.x)*k,y:o.y+(p.y-o.y)*k}));
+// dry run: would these pieces get bridges with ramps of 25% at most? (nothing is kept)
+function bridgeTry(items){
+  const n0=st.types.length,save=st.layout,sk=st.sketch,ov=OV.img?{...OV.img}:null;let ok=true,worst=0;
+  try{st.layout=toLayout(items);if(crossList(geom()).length){const r=bridgeLoop();ok=!r.left;for(const m of r.made)worst=Math.max(worst,m.slope||0);}}
+  catch(e){ok=false;}
+  st.layout=save;st.sketch=sk;OV.img=ov;
+  const used=new Set(st.layout.map(x=>x.t));st.types=st.types.filter((t,i)=>i<n0||used.has(t.id));
+  return{ok:ok&&worst<=0.25+1e-9,worst};
+}
 function runFit(pts,src,opt){LASTCOL=null;
   opt=opt||{};
-  const lc=st.types.find(t=>t.kind==="lane"),cat=solverCat(true),Rk=(cat.curve&&cat.curve.r)||480;
+  const lc=st.types.find(t=>t.kind==="lane"),cat=solverCat(true),Rk=(cat.curve&&cat.curve.r)||486;
   const fo={lc:st.settings.fitLC&&lc?{id:lc.id,len:lc.len}:null,allowCustom:st.settings.fitCustom,tol:1};
   let best=null,err="nofit";
-  if(opt.autoScale){const b=M4Trace.fitBestScale(pts,cat,fo);if(b)best={res:b.res,k:b.k,faithful:b.faithful};}
+  if(opt.autoScale){const b=M4Trace.fitBestScale(pts,cat,fo);if(b)best={res:b.res,k:b.k,faithful:b.faithful};
+    // a crossing needs straights around it for ramps of 25% at most: if the smallest faithful size leaves none,
+    // try the drawing a little bigger (a few more pieces, a bridge you can actually drive over)
+    if(best&&!best.res.open&&st.settings.autoBridge&&M4Trace.selfCross(pts)>0&&!bridgeTry(best.res.items).ok)
+      for(const f of[1.3,1.7]){const b2=M4Trace.fitBestScale(pts,cat,{...fo,minScale:best.k*f});
+        if(b2&&!b2.res.open&&b2.faithful&&bridgeTry(b2.res.items).ok){best={res:b2.res,k:b2.k,faithful:true,bigger:true};break;}}}
   else{const r=M4Trace.fitPath(pts,cat,fo);if(r.err)err=r.err;else best={res:r,k:1,faithful:true};}
   if(!best){toast(err==="short"?L("Disegno troppo piccolo: la pista va disegnata in scala reale (ogni quadretto è 10 cm).","Drawing too small: draw the track at real scale (each grid square is 10 cm)."):L("Non riesco a ricostruire il tracciato con i pezzi.","I can't rebuild this layout with the pieces."));return false;}
   const res=best.res,K=best.k,o0=pts[0];
@@ -1879,7 +1902,9 @@ function bridgeLoop(){
       const c=todo[0],opts=[bridgeAtWrap(st.layout,c,false),bridgeAtWrap(st.layout,c,true)].filter(Boolean).sort((a,b)=>a.cost-b.cost);
       if(!opts.length){failed.push(c);continue;}
       st.layout=toLayout(opts[0].lay);const{lay:_l,shift,...info}=opts[0];made.push(info);
-      if(shift&&Math.hypot(shift.x,shift.y)>0.5){const mv=q=>({...q,x:q.x-shift.x,y:q.y-shift.y});if(st.sketch)st.sketch=st.sketch.map(mv);if(OV.img){OV.img.x-=shift.x;OV.img.y-=shift.y;}}
+      if(shift&&Math.hypot(shift.x,shift.y)>0.5){const mv=q=>({...q,x:q.x-shift.x,y:q.y-shift.y});if(OV.img){OV.img.x-=shift.x;OV.img.y-=shift.y;}
+        // the drawing follows, and starts again where the track now starts (a re-close follows it from there)
+        if(st.sketch){const sk=st.sketch.map(mv);let bi=0,bd=Infinity;sk.forEach((q,i)=>{const d=Math.hypot(q.x,q.y);if(d<bd){bd=d;bi=i;}});st.sketch=sk.slice(bi).concat(sk.slice(0,bi));}}
     }
   }
   const an=analyse(geom());
