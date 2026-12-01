@@ -5,6 +5,14 @@ Versions follow [Semantic Versioning](https://semver.org/): MAJOR.MINOR.PATCH.
 - MINOR: new compatible features (e.g. 1.1.0)
 - MAJOR: changes that break tracks or saved data (e.g. 2.0.0)
 
+## [2.15.1] - 2026-12-01
+
+- Catalogue: the tables fit the side panel (no columns cut off); the 45° curve is no longer marked "to check".
+- After an update, new pieces (like the 22.5° v1.2 curve) appear in their place in Catalogue and Inventory instead of
+  at the bottom; your own pieces stay last.
+- The base kit counts the curves you use: 16 × 22.5° (v1.2) or 8 × 45° (v1.0); «+ 1 full base kit» follows it.
+- English names for the banked curves, wave and slope.
+
 ## [2.15.0] - 2026-12-01
 
 - **Lane change measured from Pat's v1.2 kit**: 830 mm = ramp 240 + crossover 350 + ramp 240. The lanes swap in the

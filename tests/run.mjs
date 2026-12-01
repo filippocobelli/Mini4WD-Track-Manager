@@ -105,6 +105,10 @@ const old = await page.evaluate(() => ({ curve: st.settings.curve, c45: st.layou
 ok(old.curve === "C45" && old.c45 === 8 && old.exact && old.preset === 8, "existing track with 45° curves keeps them after the update", JSON.stringify(old));
 const kit = await page.evaluate(() => ({ lc: !!st.types.find(t => t.id === "LC").est, est: st.parts.filter(p => ["s200","s215","s100","c22","c45","rampA","rampB","lcA","lcB","lcTopA","lcTopB"].includes(p.id) && (p.est || !p.g)).map(p => p.id), lcLen: st.types.find(t => t.id === "LC").len }));
 ok(!kit.lc && kit.est.length === 0 && kit.lcLen === 830, "kit v1.2 pieces measured: lane change 830 mm, hours and grams from Pat's profiles", JSON.stringify(kit));
+await page.evaluate(() => { const s = JSON.parse(JSON.stringify(st)); s.types = s.types.filter(t => t.id !== "C22"); s.types.find(t => t.id === "C45").est = true; s.types.push({ id: "X1", name: "Straight 185.2 (Workshop)", kind: "straight", len: 185.2, custom: true, parts: {} }); s.parts = s.parts.filter(x => x.id !== "c22"); localStorage.setItem(KEY, JSON.stringify(s)); });
+await page.reload(); await page.waitForTimeout(500);
+const mig = await page.evaluate(() => ({ t: st.types.map(t => t.id).slice(3, 5).join(), last: st.types.at(-1).id, p: st.parts.map(x => x.id).slice(3, 5).join(), est: !!st.types.find(t => t.id === "C45").est, kit: st.parts.find(x => x.id === "c22").kit }));
+ok(mig.t === "C22,C45" && mig.last === "X1" && mig.p === "c22,c45" && !mig.est && mig.kit === 16, "update puts the 22.5° curve next to the 45° one in Catalogue and Inventory, own pieces last", JSON.stringify(mig));
 
 const res = await page.evaluate(() => {
   const out = {};
