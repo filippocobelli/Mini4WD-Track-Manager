@@ -5,6 +5,20 @@ Versions follow [Semantic Versioning](https://semver.org/): MAJOR.MINOR.PATCH.
 - MINOR: new compatible features (e.g. 1.1.0)
 - MAJOR: changes that break tracks or saved data (e.g. 2.0.0)
 
+## [2.18.0] - 2026-12-08
+
+Ideas taken from Tamiya's Japan Cup Junior track:
+- **Supports are a choice**: a raised track asks once whether to print the supports. With «No, I use blocks» nothing is
+  printed and Parts lists the heights to cut (wooden blocks or anything else); the 3D view shows blocks.
+- **Ramps shaped like Tamiya's slope** (540 mm for 118.5 mm, 15° at the steepest, per Mini4Science's mapping): the
+  slope builds up at the bottom, stays even, and eases off more gently at the top. Made-to-measure ramps keep a mean
+  of 22% at most (= 15° at the steepest), bridges get longer ramps (up to 540 mm) instead of 25% ones.
+- **Ramps stand by themselves**: printed ramps have closed sides down to the table plus the ribs, like Tamiya's slope,
+  so the joints at their ends need no support.
+- **Banked curve with approaches**, as Tamiya's Bank-Approach 20: a 200 mm approach before and after twists the
+  floor up to 20°, so the curve is banked all through. Picking a banked curve adds both; tracks that have none get a
+  one-click «Add the approaches» in Summary. The Workshop makes the approach pair (entry + mirrored exit).
+
 ## [2.17.0] - 2026-12-01
 
 Measured from the designers' files:

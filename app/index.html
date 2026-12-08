@@ -277,7 +277,7 @@ textarea{width:100%;min-height:110px;font:12px/1.4 var(--mono)}
 "use strict";
 let LANG=(()=>{try{return localStorage.getItem("m4wd-lang")||"en";}catch(e){return "en";}})();
 const L=(it,en)=>LANG==="it"?it:en;
-const APP_VERSION="2.17.0";
+const APP_VERSION="2.18.0";
 const $=s=>document.querySelector(s);
 const DEG=Math.PI/180, KEY="m4wd-planner-v1";
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -306,8 +306,8 @@ const MODELS=[
 
 /* ---------- base data ---------- */
 // Default parts and elements are stored with their Italian name; these tables give the English one.
-const PART_EN={hill:"Ramp/Hill – 200 mm ramp",rdEntry:"Modular ramp entry (rucdoc)",rd250:"Straight 250 mm (rucdoc)",rd150:"Straight 150 mm (rucdoc)",rdSup:"Modular ramp supports – set of 4 (rucdoc)",wave:"Wave 240 mm (Workshop)",bank:"Banked curve 90° R198 20° – set of 4 parts (Workshop)",bank22:"Banked curve 90° R486 20° – set of 4 parts (Workshop)",slope:"Slope 225 × 45 mm",s200:"Straight 200 mm",s215:"Straight 215 mm",s100:"Straight 100 mm",c45:"Curve 45° (v1.0)",c22:"Curve 22.5° (v1.2)",jump:"Jump 200 mm",saddle:"Saddle (Track Saddle)",rbRamp:"Rainbow ramp",spiral:"Spiral",m240L:"Modular 240 left",m240R:"Modular 240 right",support:"Raised support"};
-const TYPE_EN={S250:["Straight 250 (rucdoc)","250"],S150:["Straight 150 (rucdoc)","150"],RMOD:["Double-deck modular ramp (rucdoc)","Ramp 197"],BANK:["Banked curve 90° (bank, 45° v1.0 curves)","Bank"],BANK22:["Banked curve 90° (bank, 22.5° v1.2 curves)","Bank"],WAVE:["Wave (chicane)","Wave"],SLP:["Slope 225 (rucdoc)","Slope"],S200:["Straight 200","200"],S215:["Straight 215","215"],S100:["Straight 100","100"],C45:["Curve 45° (v1.0)","45°"],C22:["Curve 22.5° (v1.2)","22.5°"],LC:["Lane change (ramps + bridge)","Lane chg"],J200:["Jump 200","Jump"],SAD:["Straight 200 + saddle","Saddle"],HILL:["Ramp/Hill","Hill"],RUP:["Rainbow ramp","Ramp"],SPI:["Spiral 360°","Spiral"],WALL:["Wall","Wall"],M240:["Modular straight 240","240"]};
+const PART_EN={bankAp:"Bank approaches 20° – entry + exit, 200 mm (Workshop)",hill:"Ramp/Hill – 200 mm ramp",rdEntry:"Modular ramp entry (rucdoc)",rd250:"Straight 250 mm (rucdoc)",rd150:"Straight 150 mm (rucdoc)",rdSup:"Modular ramp supports – set of 4 (rucdoc)",wave:"Wave 240 mm (Workshop)",bank:"Banked curve 90° R198 20° – set of 4 parts (Workshop)",bank22:"Banked curve 90° R486 20° – set of 4 parts (Workshop)",slope:"Slope 225 × 45 mm",s200:"Straight 200 mm",s215:"Straight 215 mm",s100:"Straight 100 mm",c45:"Curve 45° (v1.0)",c22:"Curve 22.5° (v1.2)",jump:"Jump 200 mm",saddle:"Saddle (Track Saddle)",rbRamp:"Rainbow ramp",spiral:"Spiral",m240L:"Modular 240 left",m240R:"Modular 240 right",support:"Raised support"};
+const TYPE_EN={BAP:["Bank approach 20° (200 mm)","Appr."],S250:["Straight 250 (rucdoc)","250"],S150:["Straight 150 (rucdoc)","150"],RMOD:["Double-deck modular ramp (rucdoc)","Ramp 197"],BANK:["Banked curve 90° (bank, 45° v1.0 curves)","Bank"],BANK22:["Banked curve 90° (bank, 22.5° v1.2 curves)","Bank"],WAVE:["Wave (chicane)","Wave"],SLP:["Slope 225 (rucdoc)","Slope"],S200:["Straight 200","200"],S215:["Straight 215","215"],S100:["Straight 100","100"],C45:["Curve 45° (v1.0)","45°"],C22:["Curve 22.5° (v1.2)","22.5°"],LC:["Lane change (ramps + bridge)","Lane chg"],J200:["Jump 200","Jump"],SAD:["Straight 200 + saddle","Saddle"],HILL:["Ramp/Hill","Hill"],RUP:["Rainbow ramp","Ramp"],SPI:["Spiral 360°","Spiral"],WALL:["Wall","Wall"],M240:["Modular straight 240","240"]};
 const pn=p=>LANG==="en"&&p&&!p.custom&&PART_EN[p.id]&&!/^[xg]/.test(p.id)?PART_EN[p.id]:(p?p.name:"");
 const tn=t=>LANG==="en"&&TYPE_EN[t.id]&&!t.custom?TYPE_EN[t.id][0]:t.name;
 const tl=t=>LANG==="en"&&TYPE_EN[t.id]&&!t.custom?TYPE_EN[t.id][1]:t.label;
@@ -330,6 +330,7 @@ function defaultParts(){return [
   {id:"wave",name:"Onda 240 mm (Officina)",kit:0,h:3,est:true},
   {id:"bank",name:"Curva sopraelevata 90° R198 20° – set di 4 parti (Officina)",kit:0,h:14,est:true},
   {id:"bank22",name:"Curva sopraelevata 90° R486 20° – set di 4 parti (Officina)",kit:0,h:14,est:true},
+  {id:"bankAp",name:"Raccordi bank 20° – entrata + uscita, 200 mm (Officina)",kit:0,h:9,est:true},
   {id:"slope",name:"Salita 225 × 45 mm",kit:0,h:4,est:true},
   {id:"rbRamp",name:"Rampa rainbow",kit:0,h:3,est:true},
   {id:"hill",name:"Ramp/Hill – rampa 200 mm",kit:0,h:6,est:true},
@@ -355,8 +356,9 @@ function defaultTypes(){return [
   {id:"HILL",label:"Dosso",name:"Ramp/Hill",kind:"straight",len:400,hh:50,prof:"hill",parts:{hill:2},segs:2,x:true,m:"hill"},
   {id:"RUP",label:"Rampa",name:"Rampa rainbow",kind:"straight",len:250,dz:75,prof:"ramp",parts:{rbRamp:1},segs:1,est:true,x:true,m:"rainbow"},
   {id:"SPI",label:"Spirale",name:"Spirale 360°",kind:"curve",ang:360,r:198,dz:120,parts:{spiral:1},segs:8,est:true,x:true,m:"spiral"},
-  {id:"BANK",label:"Bank",name:"Curva sopraelevata 90° (bank, curve 45° v1.0)",kind:"curve",ang:90,r:198,prof:"bank",bk:20,parts:{bank:1},segs:4,est:true,x:true},
-  {id:"BANK22",label:"Bank",name:"Curva sopraelevata 90° (bank, curve 22,5° v1.2)",kind:"curve",ang:90,r:486,prof:"bank",bk:20,parts:{bank22:1},segs:4,est:true,x:true},
+  {id:"BANK",label:"Bank",name:"Curva sopraelevata 90° (bank, curve 45° v1.0)",kind:"curve",ang:90,r:198,prof:"bank",bk:20,parts:{bank:1,bankAp:1},segs:4,est:true,x:true},
+  {id:"BANK22",label:"Bank",name:"Curva sopraelevata 90° (bank, curve 22,5° v1.2)",kind:"curve",ang:90,r:486,prof:"bank",bk:20,parts:{bank22:1,bankAp:1},segs:4,est:true,x:true},
+  {id:"BAP",label:"Racc.",name:"Raccordo bank 20° (200 mm)",kind:"straight",len:200,prof:"bankap",parts:{},segs:1,x:true},
   {id:"WAVE",label:"Onda",name:"Onda (chicane)",kind:"straight",len:240,prof:"wave",wa:12,wn:1,parts:{wave:1},segs:1,est:true,x:true},
   {id:"SLP",label:"Salita",name:"Salita 225 (rucdoc)",kind:"straight",len:225,dz:45,prof:"ramp",parts:{slope:1},segs:1,est:true,x:true,m:"slope"},
   {id:"WALL",label:"Wall",name:"Wall",kind:"straight",len:377,prof:"wall",parts:{wall:1},segs:2,x:true,m:"wall"},
@@ -529,10 +531,24 @@ function pointAt(e,u,o){
 }
 // sideways offset of a wave piece along it: starts and ends in line (same as the printed piece)
 // banked curve: how much of the bank angle at u (0 at the ends, full over the middle half), same as the printed piece
+/* Ramps shaped like Tamiya's Japan Cup slope (540 mm long, 118.5 mm high, 15° at the steepest): the slope grows over
+   the first 13% of the length, stays constant, then eases off over the last 23% so the top is gentler than the bottom.
+   Mean slope = 0.82 × the steepest, so a ramp never goes over 15° if its mean slope is ≤ 22%. */
+const RAMP_A=0.13,RAMP_B=0.23,RAMP_MEAN=0.22;
+function tamRamp(t){t=Math.min(1,Math.max(0,t));const a=RAMP_A,b=RAMP_B,A=1-(a+b)/2;
+  return(t<a?t*t/(2*a):t<1-b?a/2+(t-a):a/2+(1-a-b)+b/2-(1-t)*(1-t)/(2*b))/A;}
+/* How much of the bank angle at u, and on which side. A banked curve with an approach on a side is fully banked at
+   that end; without (older tracks) it tilts inside the curve as before. An approach twists towards its curve. */
+function bankTilt(els,k,u,closed){const n=els.length,e=els[k];if(!e)return null;
+  const nb=d=>{const j=k+d;return j>=0&&j<n?els[j]:closed&&n>1?els[(j+n)%n]:null;},pv=nb(-1),nx=nb(1),isB=x=>x&&x.t.prof==="bank",isA=x=>x&&x.t.prof==="bankap";
+  if(isB(e)){const tin=isA(pv)?1:smooth(Math.min(1,u/0.25)),tout=isA(nx)?1:smooth(Math.min(1,(1-u)/0.25));return{sg:e.s>0?-1:1,f:Math.min(tin,tout),bk:e.t.bk||20};}
+  if(isA(e)){if(isB(nx))return{sg:nx.s>0?-1:1,f:smooth(u),bk:nx.t.bk||20};if(isB(pv))return{sg:pv.s>0?-1:1,f:smooth(1-u),bk:pv.t.bk||20};}
+  return null;}
+const bankNoAp=g=>{const n=g.els.length,cl=AN?AN.closed:true;return g.els.filter((e,k)=>e.t.prof==="bank"&&!((k>0||cl)&&g.els[(k-1+n)%n].t.prof==="bankap"&&(k<n-1||cl)&&g.els[(k+1)%n].t.prof==="bankap")).length;};
 function bankRamp(u){const t=Math.min(1,Math.min(u,1-u)/0.25);return t*t*(3-2*t);}
 function waveAt(e,u){const A=e.t.wa||12,n=e.t.wn||1;return A*Math.sin(2*Math.PI*n*u)*Math.sin(Math.PI*u)**2;}
 function zAt(e,u){
-  const t=e.t;let z=e.z0+(e.z1-e.z0)*(t.kind==="curve"?u:smooth(u));
+  const t=e.t;let z=t.dz&&t.kind==="straight"&&e.z1!==e.z0?(e.z1>e.z0?e.z0+(e.z1-e.z0)*tamRamp(u):e.z1+(e.z0-e.z1)*tamRamp(1-u)):e.z0+(e.z1-e.z0)*(t.kind==="curve"?u:smooth(u));
   /* measured from Jangyy's files: jump v2 climbs to 45 mm at 175/200 then a 26 mm lip; hump v2 = 50 mm in 200 mm, two make the hill;
      wall v5 = B 231 mm curving up to 85 mm, A 146 mm landing from 29 mm */
   if(t.prof==="jump")z+=u<.875?45*(u/.875)**1.7:23.5;
@@ -614,7 +630,11 @@ function supportList(g,closed){
       u=d/L;const p=pointAt(els[i],u,0);return{p,z:zAt(els[i],u)};}
     return null;};
   const out=[];let moved=0,dropped=0;
+  // made-to-measure ramps have closed sides down to the floor (like Tamiya's slope) and rucdoc's ramp brings its own
+  // supports: a joint at either end of those stands by itself
+  const selfSup=t=>!!t&&!!t.dz&&(!!t.gen||t.id==="RMOD");
   for(let k=0;k<n;k++){const e=els[k];if(!(e.z0>0.5&&(k>0||closed)))continue;
+    if(selfSup(e.t)||selfSup(els[(k-1+n)%n].t))continue;
     if(!blocked(e.p0,e.z0)){out.push({p:e.p0,z:e.z0});continue;}
     let ok=null;for(let d=30;d<=250&&!ok;d+=20)for(const sg of[1,-1]){const r=at(k,sg*d);if(r&&r.z>0.5&&!blocked(r.p,r.z)){ok=r;break;}}
     if(ok){out.push({p:ok.p,z:ok.z,moved:true});moved++;}else dropped++;
@@ -1004,6 +1024,9 @@ function renderSVG(){
       }
       if(e.t.prof==="bank"){const sg=e.s>0?-1:1,ns=e.t.segs||1;s+=`<path class="feat" d="${band(e,sg*(w-8),sg*(w-70))}"/>`;
         for(let k=1;k<ns;k++){const A=pointAt(e,k/ns,-w),B=pointAt(e,k/ns,w);s+=`<line class="joint" x1="${A.x.toFixed(1)}" y1="${A.y.toFixed(1)}" x2="${B.x.toFixed(1)}" y2="${B.y.toFixed(1)}"/>`;}}
+      if(e.t.prof==="bankap"){const k=G.els.indexOf(e),bt=bankTilt(G.els,k,.5,AN?AN.closed:true);
+        if(bt){const ps=[],qs=[];for(let j=0;j<=8;j++){const u=j/8,f=bankTilt(G.els,k,u,AN?AN.closed:true).f;ps.push(pointAt(e,u,bt.sg*(w-8)));qs.push(pointAt(e,u,bt.sg*(w-8-62*f)));}
+          s+=`<path class="feat" d="M${ps.map(f).join("L")}L${qs.reverse().map(f).join("L")}Z"/>`;}}
       if(e.t.prof==="wall")s+=`<path class="div" style="stroke-width:16" d="${midline(e,-w)}"/><path class="div" style="stroke-width:16" d="${midline(e,w)}"/>`;
     }
     const J0=off(e.p0,-w),J1=off(e.p0,w);
@@ -1105,7 +1128,7 @@ function build3D(refit){
   g.els.forEach((e,idx)=>{
     const pc=colorOf(e.it.c);if(pc){cbuf[pc.id]=cbuf[pc.id]||{w:[],f1:[],f2:[],hex:pc.hex};W=cbuf[pc.id].w;}else W=buf.w;
     const isLC=e.t.kind==="lane", n=e.t.kind==="curve"?Math.max(6,Math.ceil(e.a/(4*DEG))):(isLC||e.t.prof||e.dz)?28:2;
-    const tall=e.t.prof==="wall"?80:50;
+    const tall=e.t.prof==="wall"?80:50,bt0=bankTilt(g.els,idx,.5,AN?AN.closed:true);
     for(const q of[-1,1]){
       const pts=[];
       for(let k=0;k<=n;k++){
@@ -1115,7 +1138,7 @@ function build3D(refit){
           if(q<0){z+=u<r0?52.6*u/r0:u>r1?52.6*(1-u)/r0:52.6+20.3*Math.sin(Math.PI*(u-r0)/(r1-r0));}
         }
         let sk=0;
-        if(e.t.prof==="bank"){const sg=e.s>0?-1:1,hwT=st.settings.width/2,d=hwT+sg*o,tb=Math.tan((e.t.bk||20)*DEG)*bankRamp(u);z+=Math.max(0,d)*tb;sk=sg*tb;}
+        if(bt0){const bt=bankTilt(g.els,idx,u,AN?AN.closed:true),hwT=st.settings.width/2,d=hwT+bt.sg*o,tb=Math.tan(bt.bk*DEG)*bt.f;z+=Math.max(0,d)*tb;sk=bt.sg*tb;}
         const p=pointAt(e,u,o);pts.push({x:p.x,y:p.y,z,k:sk});
       }
       const car1=(q<0)!==e.flip;
@@ -1126,9 +1149,9 @@ function build3D(refit){
       for(const q of[-1,1]){const A=pointAt(e,u0,q*lane-40),B=pointAt(e,u1,q*lane-40),C=pointAt(e,u1,q*lane+40),D=pointAt(e,u0,q*lane+40),za=zAt(e,u0)+1,zb=zAt(e,u1)+1;
         buf.feat.push(...P(A.x,A.y,za),...P(B.x,B.y,zb),...P(C.x,C.y,zb),...P(A.x,A.y,za),...P(C.x,C.y,zb),...P(D.x,D.y,za));}
     }
-    if(e.t.prof==="bank"){ // outside skirt from the table up to the raised edge (the printed piece has ribs and a skirt there)
-      const sg=e.s>0?-1:1,hwT=st.settings.width/2,tb=Math.tan((e.t.bk||20)*DEG);let prev=null;
-      for(let k=0;k<=n;k++){const u=k/n,q=pointAt(e,u,sg*(hwT-2)),zt=zAt(e,u)+2*hwT*tb*bankRamp(u)-4,cur={x:q.x,y:q.y,z:zt};
+    if(bt0){ // outside skirt from the table up to the raised edge (the printed piece has ribs and a skirt there)
+      const sg=bt0.sg,hwT=st.settings.width/2;let prev=null;
+      for(let k=0;k<=n;k++){const u=k/n,bt=bankTilt(g.els,idx,u,AN?AN.closed:true),q=pointAt(e,u,sg*(hwT-2)),zt=zAt(e,u)+2*hwT*Math.tan(bt.bk*DEG)*bt.f-4,cur={x:q.x,y:q.y,z:zt};
         if(prev&&(prev.z>0.5||cur.z>0.5)){const zb=zAt(e,u);W.push(...P(prev.x,prev.y,zb),...P(cur.x,cur.y,zb),...P(cur.x,cur.y,cur.z),...P(prev.x,prev.y,zb),...P(cur.x,cur.y,cur.z),...P(prev.x,prev.y,prev.z));}prev=cur;}
     }
 
@@ -1141,7 +1164,9 @@ function build3D(refit){
   // supports drawn like the printed ones (Workshop): base and top plate across the track, three posts
   // (both edges and the middle), 20 mm deep, standing on the floor under every raised joint
   for(const sp of supportList(g,AN?AN.closed:true))pillars.push({p:sp.p,z:sp.z-4});
+  const wood=new THREE.MeshStandardMaterial({color:0xc9a36b,roughness:.9});
   for(const pl of pillars){if(pl.z<=2)continue;const w=pl.narrow?2*hw:st.settings.width,sg=new THREE.Group();
+    if(st.settings.supMode==="blocks"){const b=new THREE.Mesh(new THREE.BoxGeometry(70,pl.z+4,70),wood);b.position.set(0,(pl.z+4)/2,0);b.castShadow=true;b.receiveShadow=true;sg.add(b);sg.position.set(pl.p.x,0,pl.p.y);sg.rotation.y=-pl.p.h;grp.add(sg);continue;}
     const bx=(sy,sz,y,z)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(20,sy,sz),pm);b.position.set(0,y,z);b.castShadow=true;b.receiveShadow=true;sg.add(b);};
     bx(3,w,1.5,0);bx(3,w,pl.z-1.5,0);for(const z of[-w/2+5,0,w/2-5])bx(pl.z,10,pl.z/2,z);
     sg.position.set(pl.p.x,0,pl.p.y);sg.rotation.y=-pl.p.h;grp.add(sg);}
@@ -1217,6 +1242,8 @@ function paneSum(){
   else if(an.closed){cls="warn";title=L("Chiuso, ma sfasato","Closed, but offset");txt=L(`Si chiude entro la tolleranza di ${st.settings.tol} mm, ma l'ultimo giunto non combacia: ${off}. Le clip possono assorbirlo; per un giunto preciso:`,`It closes within the ${st.settings.tol} mm tolerance, but the last joint doesn't line up: ${off}. The clips can take it up; for a precise joint:`);}
   else if(an.near){cls="warn";title=L("Quasi chiuso","Almost closed");txt=L(`Mancano ${off}: forse si chiude con il gioco delle clip.`,`Missing ${off}: the play in the clips may close it.`)+zmsg;}
   let h=paneSwap()+`<div class="status ${cls}"><div><b>${title}</b><p>${txt}</p>`;
+  const nbk=bankNoAp(g);
+  if(nbk)h+=`<p style="margin-top:8px">${L(`${nbk>1?`${nbk} curve sopraelevate sono`:"Una curva sopraelevata è"} senza raccordi: come sulle piste Tamiya, conviene un raccordo da 200 mm prima e dopo, così la curva è inclinata per tutta la sua lunghezza.`,`${nbk>1?`${nbk} banked curves have`:"A banked curve has"} no approaches: as on Tamiya tracks, a 200 mm approach before and after keeps the curve banked all through.`)}</p><div class="btns" style="margin-top:6px"><button class="btn" data-act="add-bap">${L("Aggiungi i raccordi","Add the approaches")}</button></div>`;
   const ncr=g.els.length>3?crossings(g):0;
   if(ncr)h+=`<p style="margin-top:8px">${L(`Il tracciato si incrocia in ${ncr} punt${ncr>1?"i":"o"} allo stesso livello.`,`The layout crosses itself at the same level at ${ncr} point${ncr>1?"s":""}.`)}</p><div class="btns" style="margin-top:6px"><button class="btn primary" data-act="bridge">🌉 ${L("Crea i ponti","Build bridges")}</button></div>`;
   const opts=g.els.length&&!an.exact?closeOptions(g):[];
@@ -1256,6 +1283,7 @@ function partModel(pid){const t=st.types.find(t=>t.parts&&t.parts[pid]&&t.m);con
 function partSpec(pid){
   const g=st.types.find(t=>t.gen&&t.parts[pid]);if(g)return{spec:g.gen.spec,prm:g.gen.prm};
   if(pid==="saddle")return{spec:{type:"saddle",L:200}};
+  if(pid==="bankAp")return{spec:{type:"bankap",L:200,b:20}};
   if(pid==="support")return{spec:{type:"support",hs:Math.max(10,Math.round(AN.maxZ)||75),d:20}};
   const t=st.types.find(t=>t.parts&&Object.keys(t.parts).length===1&&t.parts[pid]===1);const sp=t&&specOf(t);return sp?{spec:sp}:null;
 }
@@ -1279,12 +1307,18 @@ function paneBom0(){
     rows+=`<tr><td>${esc(pn(p))}${p.est?`<span class="chip" title="${L("Ore di stampa stimate","Estimated print hours")}">${L("stima","est.")}</span>`:""}${p.sup?`<span class="chip" title="${L("Il designer indica di stampare con i supporti dello slicer","The designer says to print with slicer supports")}">${L("con supporti","supports")}</span>`:""}${extra?`<br><small style="color:var(--muted)">${extra} ${L("oltre il kit base","beyond the base kit")}</small>`:""}${todo?partActs(p.id):""}</td><td class="n">${n}</td>
       <td class="n"><input type="number" min="0" id="own-${p.id}" aria-label="${L("Già stampati","Already printed")} ${esc(pn(p))}" data-own="${p.id}" value="${o}"></td><td class="n"><b>${todo}</b></td><td class="n">${nf(todo*p.h,1)}</td></tr>`;
   }
-  const sp=st.parts.find(p=>p.id==="support");
-  if(AN.supports&&sp){const o=+(st.owned.support||0),todo=Math.max(0,AN.supports-o);tp+=todo;th+=todo*sp.h;tn+=AN.supports;
+  const sp=st.parts.find(p=>p.id==="support"),sm=st.settings.supMode;
+  if(AN.supports&&sm==="blocks"){const hs={};for(const x of supportList(geom(),AN.closed)){const h=Math.round(x.z);hs[h]=(hs[h]||0)+1;}
+    const list=Object.entries(hs).sort((a,b)=>a[0]-b[0]).map(([h,n])=>`${n} × ${h} mm`).join(", ");
+    rows+=`<tr><td>${L("Rialzi (legno o altro, non stampati)","Risers (wood or anything, not printed)")}<br><small style="color:var(--muted)">${L("altezze sotto il fondo pista","heights under the track floor")}: ${list}</small><br><button class="ab" data-act="sup-print">${L("Preferisco stamparli","I'd rather print them")}</button></td><td class="n">${AN.supports}</td><td class="n">–</td><td class="n">–</td><td class="n">–</td></tr>`;}
+  else if(AN.supports&&sp){const o=+(st.owned.support||0),todo=Math.max(0,AN.supports-o);tp+=todo;th+=todo*sp.h;tn+=AN.supports;
     rows+=`<tr><td>${esc(pn(sp))}<span class="chip">${L("stima","est.")}</span><br><small style="color:var(--muted)">${L("1 per giunto sopraelevato","1 per raised joint")}</small>${todo?partActs("support"):""}</td><td class="n">${AN.supports}</td><td class="n"><input type="number" min="0" id="own-support" aria-label="${L("Supporti già stampati","Supports already printed")}" data-own="support" value="${o}"></td><td class="n"><b>${todo}</b></td><td class="n">${nf(todo*sp.h,1)}</td></tr>`;}
   const clips=AN.clips,oc=+(st.owned.clip||0);
   rows+=`<tr><td>Tamiya Track Clip</td><td class="n">${clips}</td><td class="n"><input type="number" min="0" id="own-clip" aria-label="${L("Clip già stampate","Clips already printed")}" data-own="clip" value="${oc}"></td><td class="n"><b>${Math.max(0,clips-oc)}</b></td><td class="n">–</td></tr>`;
-  return `<div class="tw"><table><thead><tr><th>${L("Parte","Part")}</th><th class="n">${L("Servono","Needed")}</th><th class="n">${L("In magazzino","In stock")}</th><th class="n">${L("Da stampare","To print")}</th><th class="n">${L("Ore","Hours")}</th></tr></thead><tbody>${rows}</tbody>
+  const ask=AN.supports&&!sm?`<div class="card" style="margin-bottom:10px"><b>${L(`Il circuito ha ${AN.supports} punti rialzati. Stampi i supporti?`,`The track has ${AN.supports} raised points. Print the supports?`)}</b>
+    <p class="note" style="margin:4px 0 8px">${L("Non servono per forza: come sulle piste Tamiya, sotto i tratti rialzati vanno bene blocchi di legno o altro alla giusta altezza.","They're not a must: as on Tamiya tracks, wooden blocks or anything of the right height work under the raised parts.")}</p>
+    <div class="btns"><button class="btn" data-act="sup-print">${L("Sì, stampali","Yes, print them")}</button><button class="btn" data-act="sup-blocks">${L("No, uso blocchi","No, I use blocks")}</button></div></div>`:"";
+  return ask+`<div class="tw"><table><thead><tr><th>${L("Parte","Part")}</th><th class="n">${L("Servono","Needed")}</th><th class="n">${L("In magazzino","In stock")}</th><th class="n">${L("Da stampare","To print")}</th><th class="n">${L("Ore","Hours")}</th></tr></thead><tbody>${rows}</tbody>
     <tfoot><tr><td>${L("Totale pezzi pista","Total track pieces")}</td><td class="n">${tn}</td><td></td><td class="n">${tp}</td><td class="n">${nf(th,1)} h${tg?`<br><small style="color:var(--muted)" title="${L("Filamento dei pezzi pista con peso noto","Filament for track pieces with known weight")}">≈ ${nf(tg/1000,1)} kg</small>`:""}</td></tr></tfoot></table></div>
     <div class="btns"><button class="btn primary" data-act="own-print">${L("Ho stampato i mancanti","I printed the missing ones")}</button><button class="btn" data-act="ws-zip-miss">${L("ZIP STL dei mancanti","STL ZIP of the missing ones")}</button><button class="btn" data-act="copy-bom">${L("Copia lista","Copy list")}</button></div>
     <p class="note">${L("Per ogni pezzo da stampare: «MakerWorld» apre il modello originale, «Genera STL» lo crea nell'Officina con le tue misure. Lo ZIP contiene solo i pezzi che non hai in magazzino.","For each piece to print: «MakerWorld» opens the original model, «Make STL» builds it in the Workshop with your sizes. The ZIP holds only the pieces you don't have in stock.")}</p>
@@ -1728,7 +1762,8 @@ async function download(name,bytes,mime){
   catch(e){toast(L("Il download non è consentito qui: usa l'app desktop o la versione web.","Downloads aren't allowed here: use the desktop app or the web version."));}
 }
 function specOf(t){
-  if(t.prof==="bank")return{type:"bank",ang:t.ang,R:t.r,b:t.bk||20};
+  if(t.prof==="bank")return{type:"bank",ang:t.ang,R:t.r,b:t.bk||20,ap:1};
+  if(t.prof==="bankap")return{type:"bankap",L:t.len,b:20};
   if(t.gen)return t.gen.spec;
   if(t.kind==="lane"||t.prof==="wall"||(t.kind==="curve"&&t.ang>=270))return null;
   if(t.kind==="curve")return{type:"curve",ang:t.ang,R:t.r};
@@ -1771,7 +1806,7 @@ async function wsZip(missing){
     const r=E.build(spec,wsPrm(t.gen?t.gen.prm:null));
     for(const p of r.pieces){const q=p.qty*n;files.push({name:`${q}x_${fname(p.label)}.stl`,data:M4Engine.toSTL(p.mesh,p.label)});lines.push(`${q} × ${p.label}  (${p.size.map(x=>nf(x)).join(" × ")} mm${p.fit.ok?"":L(", NON entra nel piatto",", does NOT fit the bed")})`);}
   }
-  const hs={};let supLeft=missing?Math.max(0,AN.supports-(+st.owned.support||0)):Infinity;
+  const hs={};let supLeft=st.settings.supMode==="blocks"?0:missing?Math.max(0,AN.supports-(+st.owned.support||0)):Infinity;
   for(const e of supportList(geom(),AN.closed).slice().sort((a,b)=>b.z-a.z))if(supLeft>0){const h=Math.round(e.z);hs[h]=(hs[h]||0)+1;supLeft--;}
   for(const[h,n]of Object.entries(hs)){const p=E.build({type:"support",hs:+h,d:20},wsPrm()).pieces[0];files.push({name:`${n}x_${fname(p.label)}.stl`,data:M4Engine.toSTL(p.mesh,p.label)});lines.push(`${n} × ${p.label}`);}
   const txt=[`${st.name||L("Circuito","Track")} — Mini4WD Track Planner v${APP_VERSION}`,`${L("Piatto","Bed")}: ${wsCfg().bed.replace("x","×")} mm`,"",L("DA STAMPARE","TO PRINT"),...lines,"",`${L("Clip Tamiya","Tamiya clips")}: ${AN.clips}`,...(skipped.length?["",L("DA MODELLI MAKERWORLD (non generati)","FROM MAKERWORLD MODELS (not generated)"),...skipped]:[]),"",L("Pezzi generati con licenza MIT. Il profilo è quello del rettilineo da 200 mm del set MINI4WD 2 LANE DIY TRACK (MakerWorld 542904).","Pieces generated under the MIT licence. The profile is the 200 mm straight of the MINI4WD 2 LANE DIY TRACK set (MakerWorld 542904).")].join("\r\n");
@@ -1800,7 +1835,7 @@ function bridgeTry(items){
   catch(e){ok=false;}
   st.layout=save;st.sketch=sk;OV.img=ov;
   const used=new Set(st.layout.map(x=>x.t));st.types=st.types.filter((t,i)=>i<n0||used.has(t.id));
-  return{ok:ok&&worst<=0.25+1e-9,worst};
+  return{ok:ok&&worst<=RAMP_MEAN+1e-9,worst};
 }
 function runFit(pts,src,opt){LASTCOL=null;
   opt=opt||{};
@@ -1910,7 +1945,7 @@ function bridgeAt(lay,c,upper){
   let i=-1;for(let k=n-1;k>=0;k--)if(cum[k][1]<=sX-hw){i=k;break;}
   while(i>=0&&!plain(i)&&cum[i][1]>sX-hw-2500)i--;
   if(!plain(i))return null;
-  const Lt=Math.min(450,Math.max(300,h/0.25)),up=[i];let Lu=elLen(els[i]);while(up.length<3&&Lu<Lt&&plain(up[0]-1)){up.unshift(up[0]-1);Lu+=elLen(els[up[0]]);}
+  const Lt=Math.min(540,Math.max(300,h/RAMP_MEAN)),up=[i];let Lu=elLen(els[i]);while(up.length<3&&Lu<Lt&&plain(up[0]-1)){up.unshift(up[0]-1);Lu+=elLen(els[up[0]]);}
   let j=-1;for(let k=0;k<n;k++)if(cum[k][0]>=sX+hw){j=k;break;}
   while(j>=0&&j<n&&!plain(j)&&cum[j][0]<sX+hw+2500)j++;
   if(!plain(j))return null;
@@ -1922,7 +1957,7 @@ function bridgeAt(lay,c,upper){
   l2.splice(dn[0],dn.length,{gen:{type:"ramp",L:Math.round(Ld*10)/10,h:R1},v:-1});
   l2.splice(up[0],up.length,{gen:{type:"ramp",L:Math.round(Lu*10)/10,h:R1},v:1});
   const span=cum[dn[0]][0]-cum[up[up.length-1]][1];
-  return{lay:l2,Lu,Ld,h:R1,clear:zX+R1-zY,slope:R1/Math.min(Lu,Ld),span,cost:R1/Math.min(Lu,Ld)*100+Math.max(0,R1/Math.min(Lu,Ld)-0.25)*400+span/400+(lc?30:0)}; // ramps over 25% are a last resort
+  return{lay:l2,Lu,Ld,h:R1,clear:zX+R1-zY,slope:R1/Math.min(Lu,Ld),span,cost:R1/Math.min(Lu,Ld)*100+Math.max(0,R1/Math.min(Lu,Ld)-RAMP_MEAN)*400+span/400+(lc?30:0)}; // ramps over 15° (mean 22%) are a last resort
 }
 // Builds a bridge at every crossing that hasn't got one (one Undo step). Returns what was done.
 function autoBridge(){let r;commit(()=>{r=bridgeLoop();});return r;}
@@ -1993,7 +2028,9 @@ function addPiece(id,d,v){
   const was=AN.exact&&st.layout.length>=4,ins=sel!=null;let at=-1;
   commit(()=>{
     const it={t:id};if(d)it.d=d;if(v)it.v=+v;
-    if(sel!=null){st.layout.splice(sel+1,0,it);sel=sel+1;at=sel;}else{st.layout.push(it);at=st.layout.length-1;}
+    // a banked curve comes with its two approaches, as on Tamiya's tracks
+    const T0=typeMap()[id],its=T0&&T0.prof==="bank"&&T0.kind==="curve"&&typeMap().BAP?[{t:"BAP"},it,{t:"BAP"}]:[it];
+    if(sel!=null){st.layout.splice(sel+1,0,...its);sel=sel+its.length;at=sel;}else{st.layout.push(...its);at=st.layout.length-1;}
   });
   if(ins||was)afterEdit(was,at);
 }
@@ -2077,6 +2114,13 @@ pane.addEventListener("click",e=>{
   else if(a==="log-clear")commit(()=>{st.log=[];});
   else if(a==="own-print"){const need=bom();commit(()=>{for(const[k,n]of Object.entries(need))setOwned(k,Math.max(+st.owned[k]||0,n),`Stampati per «${st.name||"circuito"}»`);if(AN.supports)setOwned("support",Math.max(+st.owned.support||0,AN.supports),`Stampati per «${st.name||"circuito"}»`);setOwned("clip",Math.max(+st.owned.clip||0,AN.clips),`Stampati per «${st.name||"circuito"}»`);});toast(L("Magazzino aggiornato","Inventory updated"));}
   else if(a==="rnd"){const r=randomAuto();rndErr=r.res?"":r.err||"";rndNote=r.note||"";rndRes=r.res||null;renderPane();}
+  else if(a==="add-bap"){const was=AN.exact&&st.layout.length>=4,T=typeMap();let at=-1;
+    commit(()=>{const out=[],L0=st.layout,n=L0.length;
+      for(let i=0;i<n;i++){const t=T[L0[i].t],isB=t&&t.prof==="bank",pa=T[L0[(i-1+n)%n].t],na=T[L0[(i+1)%n].t];
+        if(isB&&!(pa&&pa.prof==="bankap"))out.push({t:"BAP"});out.push(L0[i]);if(isB&&!(na&&na.prof==="bankap"))out.push({t:"BAP"});if(isB)at=out.length-1;}
+      st.layout=out;});
+    afterEdit(was,null);}
+  else if(a==="sup-print"||a==="sup-blocks"){st.settings.supMode=a==="sup-print"?"print":"blocks";save();render();}
   else if(a==="rnd-stock"){st.settings.rnd.src="stock";save();const r=randomAuto();rndErr=r.res?"":r.err||"";rndNote=r.note||"";rndRes=r.res||null;tab="gen";renderPane();const c=document.querySelector(".cards");if(c)c.scrollIntoView({block:"start"});}
   else if(a==="gen"){genRes=generate();renderPane();if(!genRes.length)toast(L("Nessun tracciato entra nello spazio indicato.","No layout fits in the given space."));}
   else if(a==="copy-bom"){const need=bom();const lines=st.parts.filter(p=>need[p.id]).map(p=>`${Math.max(0,need[p.id]-(+st.owned[p.id]||0))} × ${pn(p)}`);if(AN.supports)lines.push(`${Math.max(0,AN.supports-(+st.owned.support||0))} × ${partName("support")}`);lines.push(`${Math.max(0,AN.clips-(+st.owned.clip||0))} × Tamiya Track Clip`);copy(`${st.name||L("Circuito","Track")} — ${L("da stampare","to print")}\n`+lines.join("\n"));}

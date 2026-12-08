@@ -41,12 +41,17 @@
     jump: typ("Salto", "Jump", { L: prm(200, 100, 600, "Lunghezza pezzo (mm)", "Piece length (mm)"), jl: prm(90, 30, 400, "Lunghezza rampa (mm)", "Ramp length (mm)"), jh: prm(18, 3, 45, "Altezza salto (mm)", "Jump height (mm)") }),
     saddle: typ("Sella", "Saddle", { L: prm(200, 60, 600, "Lunghezza pezzo (mm)", "Piece length (mm)"), sl: prm(80, 20, 300, "Lunghezza sella (mm)", "Saddle length (mm)"), sh: prm(12, 2, 40, "Altezza sella (mm)", "Saddle height (mm)") }),
     washboard: typ("Washboard", "Washboard", { L: prm(200, 60, 600, "Lunghezza pezzo (mm)", "Piece length (mm)"), n: prm(6, 1, 30, "Numero di dossi", "Number of bumps"), wh: prm(5, 1, 20, "Altezza dossi (mm)", "Bump height (mm)") }),
-    bank: typ("Curva sopraelevata", "Banked curve", { ang: prm(90, 30, 180, "Angolo (°)", "Angle (°)"), R: prm(486, 150, 2000, "Raggio in asse (mm)", "Centre-line radius (mm)"), b: prm(20, 3, 30, "Inclinazione (°)", "Bank (°)") }),
+    bank: typ("Curva sopraelevata", "Banked curve", { ang: prm(90, 30, 180, "Angolo (°)", "Angle (°)"), R: prm(486, 150, 2000, "Raggio in asse (mm)", "Centre-line radius (mm)"), b: prm(20, 3, 30, "Inclinazione (°)", "Bank (°)"), ap: prm(1, 0, 1, "Con raccordi (1 = tutta inclinata, 0 = si inclina dentro la curva)", "With approaches (1 = banked all through, 0 = tilts inside the curve)") }),
+    bankap: typ("Raccordo bank", "Bank approach", { L: prm(200, 100, 400, "Lunghezza (mm)", "Length (mm)"), b: prm(20, 3, 30, "Inclinazione (°)", "Bank (°)") }),
     wave: typ("Onda", "Wave", { L: prm(240, 120, 600, "Lunghezza pezzo (mm)", "Piece length (mm)"), A: prm(12, 3, 40, "Ampiezza (mm)", "Amplitude (mm)"), n: prm(1, 1, 4, "Onde", "Waves") }),
     support: typ("Supporto rialzo", "Raised support", { hs: prm(75, 10, 250, "Altezza sotto il pavimento (mm)", "Height under the floor (mm)"), d: prm(20, 10, 60, "Profondità (mm)", "Depth (mm)") })
   };
 
   const smootherstep = t => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * t * (t * (6 * t - 15) + 10));
+  /* Ramp shaped like Tamiya's Japan Cup slope (540 x 118.5 mm, 15° at the steepest): the slope grows over the first 13%,
+     stays constant, eases off over the last 23% (gentler at the top). Same function as the planner's. */
+  const rampShape = t => { t = Math.min(1, Math.max(0, t)); const a = 0.13, b = 0.23, A = 1 - (a + b) / 2;
+    return (t < a ? t * t / (2 * a) : t < 1 - b ? a / 2 + (t - a) : a / 2 + (1 - a - b) + b / 2 - (1 - t) * (1 - t) / (2 * b)) / A; };
 
   /* Manifold lives in WebAssembly: objects must be freed by hand with delete().
      Every object created is registered and deleted at the end of each build. */
@@ -132,6 +137,14 @@
       return list.length ? Manifold.union(list) : null;
     }
 
+    /* Closed sides from the table up to the floor, like Tamiya's slope: with the ribs the ramp stands by itself. */
+    function skirts(P, L, zf) {
+      const Wd = width(P), t = 2.4, n = Math.max(2, Math.ceil(L / 4));
+      const side = x0 => Manifold.extrude(CrossSection.square([t, 1]).translate([x0, 0]), L, n).rotate([90, 0, 0]).translate([0, L, 0])
+        .warp(v => { v[2] = v[2] > 0.5 ? Math.max(0.6, zf(v[1]) + 0.6) : 0; });
+      return Manifold.union([side(0), side(Wd - t)]);
+    }
+
     /* Generic straight, with floor height zf(y) (ramps and hills). */
     function straight(P, L, zf) {
       const flat = !zf;
@@ -163,9 +176,9 @@
        at the ends (so it joins flat pieces) to b in the middle, over the first and last quarter of the turn. Each
        printed segment is cut from the same shape (phi0 = where it starts), so segments match at the joints.
        Underneath: radial ribs every ~6° and an outer skirt, rising to meet the floor (no solid wedge). */
-    function bank(P, a, R, phi0, A, bdeg) {
+    function bank(P, a, R, phi0, A, bdeg, ap) {
       const Wd = width(P), rIn = R - Wd / 2, rOut = rIn + Wd, tb = Math.tan(bdeg * Math.PI / 180);
-      const tilt = phiDeg => { const t = Math.min(1, Math.max(0, (phi0 + phiDeg) / A)), e = Math.min(1, Math.min(t, 1 - t) / 0.25); return tb * e * e * (3 - 2 * e); };
+      const tilt = phiDeg => { if (ap) return tb; const t = Math.min(1, Math.max(0, (phi0 + phiDeg) / A)), e = Math.min(1, Math.min(t, 1 - t) / 0.25); return tb * e * e * (3 - 2 * e); };
       const off = (x, y) => Math.max(0, Math.hypot(x, y) - rIn) * tilt(Math.atan2(y, x) * 180 / Math.PI);
       const lift = m => m.warp(v => { v[2] += off(v[0], v[1]); });
       const top = m => m.warp(v => { v[2] = v[2] > 0.5 ? Math.max(off(v[0], v[1]), 0.6) : 0; });
@@ -174,6 +187,19 @@
       const under = [top(Manifold.revolve(CrossSection.square([2.4, 1]).translate([rOut - 2.4, 0]), circ, a))];
       const nr = Math.max(2, Math.round(a / 6));
       for (let k = 0; k <= nr; k++) { const ph = 1 + (a - 2) * k / nr; under.push(top(Manifold.cube([rOut - rIn - 4, 2.4, 1]).translate([rIn + 2, -1.2, 0]).rotate([0, 0, ph]))); }
+      return m.add(Manifold.union(under));
+    }
+
+    /* Bank approach (like Tamiya's Bank-Approach 20): a straight whose floor twists from flat to the bank angle, outer
+       edge up, inner edge on the table, so the curve after it is banked all through. mirror = the exit one (the same
+       twist seen from the other end has the raised edge on the other side). Ribs across and an outer skirt underneath. */
+    function bankAp(P, L, bdeg, mirror) {
+      const Wd = width(P), tb = Math.tan(bdeg * Math.PI / 180), f = y => smootherstep(y / L);
+      const off = (x, y) => Math.max(0, mirror ? Wd - x : x) * tb * f(y);
+      let m = straight(P, L).warp(v => { v[2] += off(v[0], v[1]); });
+      const top = mm => mm.warp(v => { v[2] = v[2] > 0.5 ? Math.max(off(v[0], v[1]), 0.6) : 0; });
+      const n = Math.max(2, Math.ceil(L / 4)), xs = mirror ? 0 : Wd - 2.4, under = [top(Manifold.extrude(CrossSection.square([2.4, 1]).translate([xs, 0]), L, n).rotate([90, 0, 0]).translate([0, L, 0]))];
+      for (let y = 12; y < L - 4; y += 25) under.push(top(Manifold.cube([Wd - 4, 2.4, 1]).translate([2, y, 0]))); // off() is linear across: corners are enough
       return m.add(Manifold.union(under));
     }
 
@@ -272,18 +298,19 @@
       const pieces = [];
       const make = (n) => {
         if (T === "curve") { const a = g("ang") / n; return [{ m: curve(P, a, g("R")), qty: n, label: `${tr("curva", "curve")} ${fmt(a)}° R${fmt(g("R"))}` }]; }
-        if (T === "bank") { const A = g("ang"), a = A / n, out = []; for (let i = 0; i < n; i++) out.push({ m: bank(P, a, g("R"), i * a, A, g("b")), qty: 1, label: `${tr("curva sopraelevata", "banked curve")} ${fmt(A)}° ${fmt(g("b"))}° ${tr("parte", "part")} ${i + 1}${tr(" di ", " of ")}${n}` }); return out; }
+        if (T === "bank") { const A = g("ang"), a = A / n, out = []; for (let i = 0; i < n; i++) out.push({ m: bank(P, a, g("R"), i * a, A, g("b"), g("ap")), qty: 1, label: `${tr("curva sopraelevata", "banked curve")} ${fmt(A)}° ${fmt(g("b"))}° ${tr("parte", "part")} ${i + 1}${tr(" di ", " of ")}${n}` }); return out; }
         if (T === "support") return [{ m: support(P, g("hs"), g("d")), qty: 1, label: `${tr("supporto", "support")} h${fmt(g("hs"))}` }];
         const L = g("L");
         if (T === "straight") return [{ m: straight(P, L / n), qty: n, label: `${tr("rettilineo", "straight")} ${fmt(L / n)}mm` }];
         if (T === "ramp" || T === "hill") {
-          const h = g("h"), zf = T === "ramp" ? (y => h * smootherstep(y / L)) : (y => h * Math.sin(Math.PI * y / L) ** 2);
+          const h = g("h"), zf = T === "ramp" ? (y => h * rampShape(y / L)) : (y => h * Math.sin(Math.PI * y / L) ** 2);
           const out = [], seg = L / n;
           const nm = TYPES[T].name.toLowerCase();
-          for (let i = 0; i < n; i++) out.push({ m: straight(P, seg, y => zf(y + i * seg)), qty: 1, label: `${nm} ${fmt(L)}x${fmt(h)} ${tr("parte", "part")} ${i + 1}${tr(" di ", " of ")}${n}` });
+          for (let i = 0; i < n; i++) out.push({ m: T === "ramp" ? straight(P, seg, y => zf(y + i * seg)).add(skirts(P, seg, y => zf(y + i * seg))) : straight(P, seg, y => zf(y + i * seg)), qty: 1, label: `${nm} ${fmt(L)}x${fmt(h)} ${tr("parte", "part")} ${i + 1}${tr(" di ", " of ")}${n}` });
           if (n === 1) out[0].label = `${nm} ${fmt(L)}x${fmt(h)}mm`;
           return out;
         }
+        if (T === "bankap") return [false, true].map(mr => ({ m: bankAp(P, L, g("b"), mr), qty: 1, label: `${tr("raccordo bank", "bank approach")} ${fmt(g("b"))}° ${mr ? tr("uscita", "exit") : tr("entrata", "entry")} ${fmt(L)}mm` }));
         if (T === "wave") return [{ m: wave(P, L, g("A"), g("n")), qty: 1, label: `${tr("onda", "wave")} ${fmt(L)}mm` }];
         // elements with bumps in the lanes: not divisible
         let base = straight(P, L), pts;
